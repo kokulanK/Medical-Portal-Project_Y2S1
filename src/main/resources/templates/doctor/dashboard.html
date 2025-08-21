@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Doctor Dashboard</title>
+</head>
+<body>
+<h1>Welcome, <span th:text="${currentDoctor.fullName}"></span></h1>
+
+<nav>
+    <ul>
+        <li><a th:href="@{/doctor/dashboard}">Dashboard</a></li>
+        <li><a th:href="@{/doctor/profile}">Profile</a></li>
+        <li><a th:href="@{/doctor/availability}">Availability</a></li>
+        <li><a th:href="@{/doctor/appointments}">Appointments</a></li>
+        <li><a th:href="@{/doctor/lab-request}">Lab Test Request</a></li> <!-- ✅ Added -->
+        <li><a th:href="@{/logout}">Logout</a></li>
+    </ul>
+
+</nav>
+
+<h2>Upcoming Appointments</h2>
+<table>
+    <thead>
+    <tr>
+        <th>Patient</th>
+        <th>Date & Time</th>
+        <th>Reason</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="app : ${appointments}">
+        <td th:text="${app.patientName}"></td>
+        <td th:text="${app.appointmentTime}"></td>
+        <td th:text="${app.reason}"></td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Doctor Registration</title>
+    <style>
+        .error { color: red; }
+    </style>
+</head>
+<body>
+<h1>Doctor Registration</h1>
+
+<form th:action="@{/auth/register}" th:object="${doctor}" method="post">
+    <!-- Display global errors -->
+    <div th:if="${#fields.hasGlobalErrors()}">
+        <p class="error" th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
+    </div>
+
+    <!-- Personal Information -->
+    <div>
+        <label>Full Name:</label>
+        <input type="text" th:field="*{fullName}" required>
+        <span class="error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
+    </div>
+
+    <div>
+        <label>Email:</label>
+        <input type="email" th:field="*{email}" required>
+        <span class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+    </div>
+
+    <div>
+        <label>Password:</label>
+        <input type="password" th:field="*{password}" required>
+        <span class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+    </div>
+
+    <div>
+        <label>Confirm Password:</label>
+        <input type="password" th:field="*{confirmPassword}" required>
+        <span class="error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></span>
+    </div>
+
+    <!-- Professional Information -->
+    <div>
+        <label>Specialization:</label>
+        <input type="text" th:field="*{specialization}" required>
+        <span class="error" th:if="${#fields.hasErrors('specialization')}" th:errors="*{specialization}"></span>
+    </div>
+
+    <div>
+        <label>License Number:</label>
+        <input type="text" th:field="*{licenseNumber}" required>
+        <span class="error" th:if="${#fields.hasErrors('licenseNumber')}" th:errors="*{licenseNumber}"></span>
+    </div>
+
+    <div>
+        <label>Phone:</label>
+        <input type="tel" th:field="*{phone}">
+        <span class="error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></span>
+    </div>
+
+    <div>
+        <label>Address:</label>
+        <textarea th:field="*{address}"></textarea>
+        <span class="error" th:if="${#fields.hasErrors('address')}" th:errors="*{address}"></span>
+    </div>
+
+    <div>
+        <label>Qualifications:</label>
+        <textarea th:field="*{qualifications}"></textarea>
+        <span class="error" th:if="${#fields.hasErrors('qualifications')}" th:errors="*{qualifications}"></span>
+    </div>
+
+    <div>
+        <label>Hospital Affiliation:</label>
+        <input type="text" th:field="*{hospitalAffiliation}">
+        <span class="error" th:if="${#fields.hasErrors('hospitalAffiliation')}" th:errors="*{hospitalAffiliation}"></span>
+    </div>
+
+    <button type="submit">Register</button>
+</form>
+
+<p>Already registered? <a th:href="@{/auth/login}">Login here</a></p>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!-- Admin Dashboard with doctor approval table -->
+<div class="overflow-x-auto">
+    <table class="min-w-full bg-white">
+        <thead>
+        <tr>
+            <th class="py-2">Name</th>
+            <th class="py-2">Specialization</th>
+            <th class="py-2">License</th>
+            <th class="py-2">Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="doctor : ${pendingDoctors}">
+            <td class="border px-4 py-2" th:text="${doctor.fullName}"></td>
+            <td class="border px-4 py-2" th:text="${doctor.specialization}"></td>
+            <td class="border px-4 py-2" th:text="${doctor.licenseNumber}"></td>
+            <td class="border px-4 py-2">
+                <form th:action="@{/admin/approve-doctor}" method="post">
+                    <input type="hidden" name="doctorId" th:value="${doctor.id}">
+                    <button type="submit" class="bg-green-500 text-white px-3 py-1 rounded">Approve</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>

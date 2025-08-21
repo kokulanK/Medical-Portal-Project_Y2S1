@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Availability</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+</head>
+<body class="bg-gray-100">
+
+<div class="flex min-h-screen">
+    <!-- Sidebar Placeholder -->
+    <div class="w-64 bg-white shadow p-6">
+        <h2 class="text-xl font-bold mb-4">Doctor Dashboard</h2>
+        <ul>
+            <li class="mb-2"><a href="#" class="text-blue-600 hover:underline">Dashboard</a></li>
+            <li class="mb-2"><a href="#" class="text-blue-600 hover:underline">Profile</a></li>
+            <li class="mb-2"><a href="#" class="text-blue-600 hover:underline">Availability</a></li>
+            <li class="mb-2"><a href="#" class="text-blue-600 hover:underline">Appointments</a></li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-1 p-8">
+        <div class="mb-6">
+            <h1 class="text-2xl font-bold text-gray-800">Manage Availability</h1>
+            <p class="text-gray-600">Set your available time slots for appointments</p>
+        </div>
+
+        <!-- Success/Error Message -->
+        <div th:if="${message}" class="mb-4 p-4 rounded-lg"
+             th:classappend="${messageType=='success'} ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'">
+            <p th:text="${message}">Action performed successfully!</p>
+        </div>
+
+        <!-- Add Availability Form -->
+        <div class="bg-white rounded-xl shadow p-6 mb-8">
+            <h2 class="text-xl font-bold mb-4">Add New Availability</h2>
+            <form th:action="@{/doctor/availability}" th:object="${availability}" method="post"
+                  class="grid grid-cols-1 md:grid-cols-4 gap-4" onsubmit="return validateTime()">
+                <div>
+                    <label class="block text-gray-700 mb-2">Date</label>
+                    <input type="text" id="datePicker" th:field="*{date}" class="w-full px-4 py-2 border rounded-lg" required>
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 mb-2">Start Time</label>
+                    <input type="time" id="startTime" th:field="*{startTime}" class="w-full px-4 py-2 border rounded-lg" required>
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 mb-2">End Time</label>
+                    <input type="time" id="endTime" th:field="*{endTime}" class="w-full px-4 py-2 border rounded-lg" required>
+                </div>
+
+                <div class="flex items-end">
+                    <button type="submit" class="w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700">
+                        Add Slot
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Availability Table -->
+        <div class="bg-white rounded-xl shadow">
+            <div class="p-6 border-b border-gray-200">
+                <h2 class="text-xl font-bold text-gray-800">Your Availability</h2>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full">
+                    <thead class="bg-gray-50">
+                    <tr>
+                        <th class="py-3 px-6 text-left">Date</th>
+                        <th class="py-3 px-6 text-left">Start Time</th>
+                        <th class="py-3 px-6 text-left">End Time</th>
+                        <th class="py-3 px-6 text-left">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                    <tr th:each="avail : ${availabilities}" th:id="'row-' + ${avail.id}">
+                        <td class="py-4 px-6" th:text="${#temporals.format(avail.date, 'dd MMM yyyy')}">15 Sep 2023</td>
+                        <td class="py-4 px-6" th:text="${#temporals.format(avail.startTime, 'HH:mm')}">09:00</td>
+                        <td class="py-4 px-6" th:text="${#temporals.format(avail.endTime, 'HH:mm')}">12:00</td>
+                        <td class="py-4 px-6 space-x-2">
+                            <a th:href="@{'/doctor/availability/edit/' + ${avail.id}}" class="text-yellow-500 hover:text-yellow-700">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                            <button type="button" class="text-red-600 hover:text-red-800"
+                                    onclick="deleteAvailability([[${avail.id}]])">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Initialize date picker
+    flatpickr("#datePicker", {
+        minDate: "today",
+        dateFormat: "Y-m-d"
+    });
+
+    // Validate start and end time
+    function validateTime() {
+        const startTime = document.getElementById('startTime').value;
+        const endTime = document.getElementById('endTime').value;
+
+        if (!startTime || !endTime) return false;
+
+        if (endTime <= startTime) {
+            alert("End time must be greater than start time!");
+            return false;
+        }
+        return true;
+    }
+
+    // Delete availability inline with confirmation
+    function deleteAvailability(id) {
+        if (!confirm('Are you sure you want to delete this slot?')) return;
+
+        fetch(`/doctor/availability/delete/${id}`, {
+            method: 'DELETE',
+            headers: {'X-CSRF-TOKEN': /*[[${_csrf.token}]]*/ ''}
+        }).then(res => {
+            if (res.ok) {
+                // Remove row from table
+                const row = document.getElementById('row-' + id);
+                if (row) row.remove();
+
+                // Show success message
+                const msgDiv = document.createElement('div');
+                msgDiv.className = 'mb-4 p-4 bg-green-100 text-green-800 rounded-lg';
+                msgDiv.innerText = 'Availability deleted successfully!';
+                document.querySelector('.flex-1').prepend(msgDiv);
+            } else {
+                alert('Failed to delete slot.');
+            }
+        });
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Login | MedConnect</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        medblue: '#1e40af',
+                        medlight: '#3b82f6',
+                        meddark: '#0f172a',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-shadow {
+            box-shadow: 0 10px 30px -15px rgba(0, 0, 0, 0.1);
+        }
+
+        .input-focus:focus {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+        }
+
+        .pulse {
+            animation: pulse 2s cubic-bzier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.9; }
+        }
+
+        .logo-pulse {
+            animation: logoPulse 4s ease-in-out infinite;
+        }
+
+        @keyframes logoPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+<div class="flex flex-col md:flex-row w-full max-w-6xl mx-4 md:mx-8 lg:mx-16 my-8">
+    <!-- Left Side - Branding and Info -->
+    <div class="w-full md:w-1/2 bg-gradient-to-br from-medblue to-medlight text-white p-8 md:p-12 rounded-l-2xl card-shadow">
+        <div class="flex items-center mb-8">
+            <div class="bg-white p-3 rounded-full mr-4 logo-pulse">
+                <i class="fas fa-heartbeat text-medblue text-3xl"></i>
+            </div>
+            <h1 class="text-2xl font-bold">MedConnect</h1>
+        </div>
+
+        <h2 class="text-4xl font-bold mb-6">Secure Access to Patient Records</h2>
+        <p class="text-blue-100 mb-8 text-lg leading-relaxed">
+            Our HIPAA-compliant platform ensures your patient data remains secure while giving you seamless access to medical records anytime, anywhere.
+        </p>
+
+        <div class="space-y-4 mt-12">
+            <div class="flex items-center">
+                <div class="bg-blue-500 p-2 rounded-full mr-4">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <p>256-bit encryption for all data transmissions</p>
+            </div>
+            <div class="flex items-center">
+                <div class="bg-blue-500 p-2 rounded-full mr-4">
+                    <i class="fas fa-mobile-alt"></i>
+                </div>
+                <p>Responsive design for all devices</p>
+            </div>
+            <div class="flex items-center">
+                <div class="bg-blue-500 p-2 rounded-full mr-4">
+                    <i class="fas fa-sync-alt"></i>
+                </div>
+                <p>Real-time patient data synchronization</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Side - Login Form -->
+    <div class="w-full md:w-1/2 bg-white p-8 md:p-12 rounded-r-2xl card-shadow">
+        <div class="text-center mb-10">
+            <h1 class="text-3xl font-bold text-meddark mb-2">Doctor Login</h1>
+            <p class="text-gray-600">Access your medical dashboard securely</p>
+        </div>
+
+        <form th:action="@{/auth/login}" method="post" class="space-y-6">
+            <!-- Email Field -->
+            <div>
+                <label class="block text-gray-700 font-medium mb-2">Email:</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="fas fa-envelope text-gray-400"></i>
+                    </div>
+                    <input
+                            type="email"
+                            name="username"
+                            required
+                            class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none input-focus transition duration-200"
+                            placeholder="your.email@hospital.org"
+                    >
+                </div>
+            </div>
+
+            <!-- Password Field -->
+            <div>
+                <label class="block text-gray-700 font-medium mb-2">Password:</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="fas fa-lock text-gray-400"></i>
+                    </div>
+                    <input
+                            type="password"
+                            name="password"
+                            required
+                            class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none input-focus transition duration-200"
+                            placeholder="••••••••"
+                    >
+                </div>
+            </div>
+
+            <!-- Remember Me & Forgot Password -->
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <input type="checkbox" id="remember" class="h-4 w-4 text-medblue focus:ring-medblue border-gray-300 rounded">
+                    <label for="remember" class="ml-2 block text-sm text-gray-700">Remember me</label>
+                </div>
+                <a th:href="@{/auth/forgot-password}" class="text-sm text-medlight hover:text-medblue font-medium transition duration-200">Forgot password?</a>
+            </div>
+
+            <!-- Login Button -->
+            <button type="submit" class="w-full bg-medlight hover:bg-medblue text-white font-bold py-3 px-4 rounded-lg transition duration-300 transform hover:scale-[1.02] pulse">
+                Login to Dashboard
+                <i class="fas fa-arrow-right ml-2"></i>
+            </button>
+        </form>
+
+        <!-- Divider -->
+        <div class="flex items-center my-8">
+            <div class="flex-grow border-t border-gray-200"></div>
+            <div class="mx-4 text-gray-500">or</div>
+            <div class="flex-grow border-t border-gray-200"></div>
+        </div>
+
+        <!-- Alternative Login Options -->
+        <div class="grid grid-cols-2 gap-4 mb-8">
+            <button class="flex items-center justify-center py-2 px-4 border border-gray-300 rounded-lg hover:bg-gray-50 transition duration-200">
+                <i class="fab fa-google text-red-500 mr-2"></i>
+                Google
+            </button>
+            <button class="flex items-center justify-center py-2 px-4 border border-gray-300 rounded-lg hover:bg-gray-50 transition duration-200">
+                <i class="fab fa-microsoft text-blue-500 mr-2"></i>
+                Microsoft
+            </button>
+        </div>
+
+        <!-- Register Link -->
+        <div class="text-center mt-8">
+            <p class="text-gray-600">
+                New doctor?
+                <a th:href="@{/auth/register}" class="text-medlight hover:text-medblue font-medium transition duration-200">
+                    Register here
+                </a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<div class="absolute bottom-4 left-0 right-0 text-center text-gray-500 text-sm">
+    &copy; 2023 MedConnect Healthcare Systems. All rights reserved.
+</div>
+</body>
+</html>

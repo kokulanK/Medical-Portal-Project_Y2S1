@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Lab Report Requests</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+
+<div class="container mx-auto p-6">
+    <h1 class="text-2xl font-bold mb-4">Lab Report Requests</h1>
+
+    <!-- Success message -->
+    <div th:if="${param.success}" class="bg-green-200 text-green-800 p-3 rounded mb-4">
+        Lab report requested successfully!
+    </div>
+
+    <table class="min-w-full bg-white shadow rounded-lg overflow-hidden">
+        <thead class="bg-gray-200">
+        <tr>
+            <th class="py-2 px-4">Patient Name</th>
+            <th class="py-2 px-4">Appointment Date</th>
+            <th class="py-2 px-4">Reason</th>
+            <th class="py-2 px-4">Request Lab Report</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="appointment : ${appointments}" class="border-b">
+            <td class="py-2 px-4" th:text="${appointment.patient.name}">Patient Name</td>
+            <td class="py-2 px-4" th:text="${appointment.date}">2025-01-01</td>
+            <td class="py-2 px-4" th:text="${appointment.reason}">Reason</td>
+            <td class="py-2 px-4">
+                <form th:action="@{/doctor/lab-request}" method="post" class="flex space-x-2">
+                    <input type="hidden" name="appointmentId" th:value="${appointment.id}">
+
+                    <!-- Input for lab test name -->
+                    <input type="text" name="testName" placeholder="Lab Test Name"
+                           class="border rounded px-2 py-1 w-full" required>
+
+                    <button type="submit"
+                            class="bg-blue-500 text-white px-4 py-1 rounded hover:bg-blue-600">
+                        Request
+                    </button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>

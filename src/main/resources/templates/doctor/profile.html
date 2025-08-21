@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Doctor Profile</title>
+</head>
+<body>
+<h1>Doctor Profile</h1>
+<form th:action="@{/doctor/profile}" th:object="${doctor}" method="post">
+    <div>
+        <label>Full Name:</label>
+        <input type="text" th:field="*{fullName}" required>
+    </div>
+
+    <div>
+        <label>Email:</label>
+        <span th:text="${doctor.email}"></span>
+    </div>
+
+    <div>
+        <label>Specialization:</label>
+        <span th:text="${doctor.specialization}"></span>
+    </div>
+
+    <div>
+        <label>License Number:</label>
+        <span th:text="${doctor.licenseNumber}"></span>
+    </div>
+
+    <div>
+        <label>Phone:</label>
+        <input type="tel" th:field="*{phone}">
+    </div>
+
+    <div>
+        <label>Address:</label>
+        <textarea th:field="*{address}"></textarea>
+    </div>
+
+    <div>
+        <label>Qualifications:</label>
+        <textarea th:field="*{qualifications}"></textarea>
+    </div>
+
+    <div>
+        <label>Hospital Affiliation:</label>
+        <input type="text" th:field="*{hospitalAffiliation}">
+    </div>
+
+    <button type="submit">Update Profile</button>
+</form>
+</body>
+</html>
