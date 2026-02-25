@@ -1,53 +1,273 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Doctor Lab Report Requests</title>
+    <title>Lab Test Requests - Hospital Management System</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        medical: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
-<body class="bg-gray-100">
+<body class="bg-gray-50 font-sans antialiased">
+<div class="flex min-h-screen">
+    <!-- Sidebar Navigation -->
+    <aside class="w-64 bg-medical-800 text-white flex flex-col">
+        <div class="p-4 border-b border-medical-700">
+            <h1 class="text-xl font-bold">MediCare Hospital</h1>
+            <p class="text-medical-200 text-sm">Doctor Portal</p>
+        </div>
 
-<div class="container mx-auto p-6">
-    <h1 class="text-2xl font-bold mb-4">Lab Report Requests</h1>
+        <div class="p-4 border-b border-medical-700 flex items-center space-x-3 py-5">
+            <div class="w-12 h-12 bg-medical-600 rounded-full flex items-center justify-center">
+                <i class="fa-solid fa-user-doctor text-white text-lg"></i>
+            </div>
+            <div>
+                <p class="font-medium" th:text="${currentDoctor.fullName}">Dr. Jonathan Smith</p>
+                <p class="text-medical-300 text-sm" th:text="${currentDoctor.specialization}">Cardiologist</p>
+            </div>
+        </div>
 
-    <!-- Success message -->
-    <div th:if="${param.success}" class="bg-green-200 text-green-800 p-3 rounded mb-4">
-        Lab report requested successfully!
-    </div>
+        <nav class="flex-1 p-4 overflow-y-auto">
+            <ul class="space-y-1">
+                <li>
+                    <a th:href="@{/doctor/dashboard}" class="flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-gauge-high w-5 mr-3 text-center"></i>
+                        Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/doctor/profile}" class="flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-user w-5 mr-3 text-center"></i>
+                        Profile
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/doctor/availability}" class="flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-calendar-days w-5 mr-3 text-center"></i>
+                        Availability
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/doctor/appointments}" class="flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-calendar-check w-5 mr-3 text-center"></i>
+                        Appointments
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/doctor/patients}" class="flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-users w-5 mr-3 text-center"></i>
+                        Patients
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/doctor/lab-request}" class="flex items-center px-4 py-3 bg-medical-700 text-white rounded-md">
+                        <i class="fa-solid fa-flask w-5 mr-3 text-center"></i>
+                        Lab Test Requests
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/doctor/prescriptions}" class="flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-prescription w-5 mr-3 text-center"></i>
+                        Prescriptions
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/doctor/change-password}" class="flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-lock w-5 mr-3 text-center"></i>
+                        Change Password
+                    </a>
+                </li>
+            </ul>
+        </nav>
 
-    <table class="min-w-full bg-white shadow rounded-lg overflow-hidden">
-        <thead class="bg-gray-200">
-        <tr>
-            <th class="py-2 px-4">Patient Name</th>
-            <th class="py-2 px-4">Appointment Date</th>
-            <th class="py-2 px-4">Reason</th>
-            <th class="py-2 px-4">Request Lab Report</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr th:each="appointment : ${appointments}" class="border-b">
-            <td class="py-2 px-4" th:text="${appointment.patient.name}">Patient Name</td>
-            <td class="py-2 px-4" th:text="${appointment.date}">2025-01-01</td>
-            <td class="py-2 px-4" th:text="${appointment.reason}">Reason</td>
-            <td class="py-2 px-4">
-                <form th:action="@{/doctor/lab-request}" method="post" class="flex space-x-2">
-                    <input type="hidden" name="appointmentId" th:value="${appointment.id}">
+        <div class="p-4 border-t border-medical-700">
+            <a th:href="@{/logout}" class="flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                <i class="fa-solid fa-right-from-bracket w-5 mr-3 text-center"></i>
+                Logout
+            </a>
+        </div>
+    </aside>
 
-                    <!-- Input for lab test name -->
-                    <input type="text" name="testName" placeholder="Lab Test Name"
-                           class="border rounded px-2 py-1 w-full" required>
-
-                    <button type="submit"
-                            class="bg-blue-500 text-white px-4 py-1 rounded hover:bg-blue-600">
-                        Request
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col overflow-hidden">
+        <!-- Top Header -->
+        <header class="bg-white border-b border-gray-200">
+            <div class="flex items-center justify-between p-4">
+                <div class="flex items-center">
+                    <button class="text-gray-500 focus:outline-none lg:hidden">
+                        <i class="fa-solid fa-bars"></i>
                     </button>
-                </form>
-            </td>
-        </tr>
-        </tbody>
-    </table>
+                    <h2 class="ml-2 text-xl font-semibold text-gray-800">Lab Test Requests</h2>
+                </div>
+
+                <div class="flex items-center space-x-4">
+                    <button class="relative text-gray-500 focus:outline-none">
+                        <i class="fa-solid fa-bell text-lg"></i>
+                        <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-4 w-4 flex items-center justify-center">3</span>
+                    </button>
+
+                    <div class="relative">
+                        <button class="flex items-center space-x-2 focus:outline-none">
+                            <div class="h-8 w-8 rounded-full bg-medical-600 flex items-center justify-center">
+                                <span class="text-white font-medium text-sm" th:text="${#strings.substring(currentDoctor.fullName, 0, 1)}">J</span>
+                            </div>
+                            <span class="text-gray-700" th:text="${currentDoctor.fullName}">Dr. Smith</span>
+                            <i class="fa-solid fa-chevron-down text-gray-400 text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto p-5 bg-gray-50">
+            <div class="flex flex-col md:flex-row md:items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800">Lab Report Requests</h2>
+                    <p class="mt-1 text-gray-600">Request lab tests for your patients</p>
+                </div>
+                <div class="mt-4 md:mt-0">
+                    <p class="text-gray-600">Today is <span id="current-date" class="font-medium">Monday, December 22, 2024</span></p>
+                </div>
+            </div>
+
+            <div th:if="${message}"
+                 th:classappend="${messageType} == 'success' ? 'bg-green-50 border-green-400 text-green-800' : 'bg-red-50 border-red-400 text-red-800'"
+                 class="mb-6 p-4 border-l-4 rounded-md flex items-start space-x-3">
+                <div class="flex-shrink-0">
+                    <i th:class="${messageType} == 'success' ? 'fas fa-check-circle' : 'fas fa-exclamation-circle'" class="text-lg"></i>
+                </div>
+                <div class="flex-1">
+                    <p th:text="${message}" class="text-sm font-medium"></p>
+                </div>
+            </div>
+
+            <!-- Lab Request Table -->
+            <div class="bg-white shadow rounded-lg overflow-hidden">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Patient Name</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Appointment Date</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Reason</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Request Lab Report</th>
+                    </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                    <tr th:each="appointment : ${appointments}" class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0 h-9 w-9">
+                                    <div class="h-9 w-9 rounded-full bg-gray-200 flex items-center justify-center">
+                                        <i class="fa-solid fa-user text-gray-600"></i>
+                                    </div>
+                                </div>
+                                <div class="ml-3">
+                                    <div class="text-sm font-medium text-gray-900" th:text="${appointment.patient.fullName}">Patient Name</div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <!-- Updated for null safety -->
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900"
+                            th:text="${appointment.availability?.date} ?: 'Not scheduled'">2025-01-01</td>
+
+                        <td class="px-6 py-4 text-sm text-gray-900" th:text="${appointment.reason}">Reason</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <form th:action="@{/doctor/lab-request}" method="post" class="flex flex-col space-y-2">
+                                <input type="hidden" name="appointmentId" th:value="${appointment.id}"/>
+                                <input type="text" name="testType" placeholder="Test Type" class="border rounded-md px-3 py-2 text-sm" required/>
+                                <textarea name="testDetails" placeholder="Test Details" class="border rounded-md px-3 py-2 text-sm" rows="2"></textarea>
+                                <button type="submit" class="bg-medical-600 text-white px-4 py-2 rounded-md text-sm hover:bg-medical-700">
+                                    Request
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Doctor's view of lab tests -->
+            <div class="mt-8">
+                <h3 class="text-lg font-semibold mb-2">My Patients’ Lab Tests</h3>
+                <div class="bg-white shadow rounded-lg overflow-hidden">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Patient</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Test</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Requested</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Completed</th>
+                            <th class="px-6 py-3"></th>
+                        </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                        <tr th:each="t : ${labTests}" class="hover:bg-gray-50 transition-colors">
+                            <td class="px-6 py-4 text-sm" th:text="${t.appointment.patient.fullName}">Patient</td>
+                            <td class="px-6 py-4 text-sm">
+                                <span class="font-medium" th:text="${t.testType}">CBC</span>
+                                <div class="text-gray-500" th:text="${t.testDetails}">Details</div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="inline-flex rounded-full px-2 py-1 text-xs font-semibold"
+                                      th:text="${t.status}"
+                                      th:classappend="
+                                        ${t.status == 'REQUESTED'} ? 'bg-blue-100 text-blue-800' :
+                                        (${t.status == 'ACCEPTED'} ? 'bg-sky-100 text-sky-800' :
+                                        (${t.status == 'IN_PROGRESS'} ? 'bg-yellow-100 text-yellow-800' :
+                                        (${t.status == 'COMPLETED'} ? 'bg-green-100 text-green-800' :
+                                        (${t.status == 'SENT_TO_DOCTOR'} ? 'bg-purple-100 text-purple-800' :
+                                        'bg-gray-100 text-gray-800'))))">
+                                    REQUESTED
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 text-sm" th:text="${t.requestedAt != null ? #temporals.format(t.requestedAt, 'yyyy-MM-dd HH:mm') : '-'}">-</td>
+                            <td class="px-6 py-4 text-sm" th:text="${t.completedAt != null ? #temporals.format(t.completedAt, 'yyyy-MM-dd HH:mm') : '-'}">-</td>
+                            <td class="px-6 py-4 text-right">
+                                <a th:if="${t.reportFilePath}"
+                                   th:href="@{|/doctor/lab-reports/${t.id}/download|}"
+                                   class="inline-flex items-center text-medical-700 hover:underline">
+                                    <i class="fa-solid fa-file-arrow-down mr-2"></i> Download Report
+                                </a>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(labTests)}">
+                            <td class="px-6 py-4 text-center text-gray-500" colspan="6">No lab tests yet.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+    </div>
 </div>
 
+<script>
+    // Set current date
+    const now = new Date();
+    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    const el = document.getElementById('current-date');
+    if (el) el.textContent = now.toLocaleDateString('en-US', options);
+</script>
 </body>
 </html>

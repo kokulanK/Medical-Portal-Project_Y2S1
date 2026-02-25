@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Settings - Hospital Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        medical: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .sidebar-item.active { background-color: #0ea5e9; color: white; }
+        .sidebar-item:hover:not(.active) { background-color: #e0f2fe; }
+        .stat-card { transition: transform 0.2s ease; }
+        .stat-card:hover { transform: translateY(-2px); }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans antialiased">
+<div class="flex min-h-screen">
+    <!-- Sidebar Navigation -->
+    <aside class="w-64 bg-medical-800 text-white flex flex-col">
+        <div class="p-4 border-b border-medical-700">
+            <h1 class="text-xl font-bold">MediCare Hospital</h1>
+            <p class="text-medical-200 text-sm">Admin Portal</p>
+        </div>
+
+        <div class="p-4 border-b border-medical-700 flex items-center space-x-3 py-5">
+            <div class="w-12 h-12 bg-medical-600 rounded-full flex items-center justify-center">
+                <i class="fa-solid fa-user-shield text-white text-lg"></i>
+            </div>
+            <div>
+                <p class="font-medium">Administrator</p>
+                <p class="text-medical-300 text-sm">System Admin</p>
+            </div>
+        </div>
+
+        <nav class="flex-1 p-4 overflow-y-auto">
+            <ul class="space-y-1">
+                <li>
+                    <a th:href="@{/admin/dashboard}" class="sidebar-item flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-gauge-high w-5 mr-3 text-center"></i>
+                        Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/admin/doctors}" class="sidebar-item flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-user-doctor w-5 mr-3 text-center"></i>
+                        Manage Doctors
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/admin/patients}" class="sidebar-item flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-user-injured w-5 mr-3 text-center"></i>
+                        Manage Patients
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/admin/receptionists}" class="sidebar-item flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-user-tie w-5 mr-3 text-center"></i>
+                        Manage Receptionists
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/admin/approvals}" class="sidebar-item flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-user-check w-5 mr-3 text-center"></i>
+                        Pending Approvals
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/admin/appointments}" class="sidebar-item flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-calendar-check w-5 mr-3 text-center"></i>
+                        All Appointments
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/admin/reports}" class="sidebar-item flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-chart-bar w-5 mr-3 text-center"></i>
+                        Reports & Analytics
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/admin/settings}" class="sidebar-item active flex items-center px-4 py-3 rounded-md transition-colors">
+                        <i class="fa-solid fa-cog w-5 mr-3 text-center"></i>
+                        System Settings
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="p-4 border-t border-medical-700">
+            <form th:action="@{/logout}" method="post" class="w-full">
+                <input type="hidden" th:name="${_csrf?.parameterName}" th:value="${_csrf?.token}"/>
+                <button type="submit" class="w-full flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                    <i class="fa-solid fa-right-from-bracket w-5 mr-3 text-center"></i>
+                    Logout
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col overflow-hidden">
+        <!-- Top Header -->
+        <header class="bg-white border-b border-gray-200">
+            <div class="flex items-center justify-between p-4">
+                <div class="flex items-center">
+                    <button class="text-gray-500 focus:outline-none lg:hidden">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <h2 class="ml-2 text-xl font-semibold text-gray-800">System Settings</h2>
+                </div>
+
+                <div class="flex items-center space-x-4">
+                    <div class="relative">
+                        <div class="flex items-center space-x-2 text-sm text-gray-600">
+                            <i class="fa-solid fa-clock"></i>
+                            <span id="currentDateTime"></span>
+                        </div>
+                    </div>
+
+                    <button class="relative text-gray-500 focus:outline-none">
+                        <i class="fa-solid fa-bell text-lg"></i>
+                        <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-4 w-4 flex items-center justify-center" th:text="${pendingApprovals}">3</span>
+                    </button>
+
+                    <div class="relative">
+                        <button class="flex items-center space-x-2 focus:outline-none">
+                            <div class="h-8 w-8 rounded-full bg-medical-600 flex items-center justify-center">
+                                <span class="text-white font-medium text-sm">A</span>
+                            </div>
+                            <span class="text-gray-700">Admin</span>
+                            <i class="fa-solid fa-chevron-down text-gray-400 text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto p-6 bg-gray-50">
+            <!-- Flash Messages -->
+            <div th:if="${message}" class="mb-6 p-4 rounded-lg"
+                 th:classappend="${messageType == 'success' ? 'bg-green-100 text-green-700 border-l-4 border-green-500' :
+                                 messageType == 'error' ? 'bg-red-100 text-red-700 border-l-4 border-red-500' :
+                                 'bg-blue-100 text-blue-700 border-l-4 border-blue-500'}">
+                <div class="flex items-center">
+                    <i th:classappend="${messageType == 'success' ? 'fa-solid fa-check-circle' :
+                                       messageType == 'error' ? 'fa-solid fa-exclamation-circle' :
+                                       'fa-solid fa-info-circle'}"
+                       class="mr-2"></i>
+                    <span th:text="${message}"></span>
+                </div>
+            </div>
+
+            <!-- Header Section -->
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold text-gray-800">System Configuration</h1>
+                <p class="text-gray-600 mt-2">Manage hospital system settings and preferences</p>
+            </div>
+
+            <!-- Settings Navigation -->
+            <div class="bg-white rounded-lg shadow-sm border border-gray-200 mb-6">
+                <div class="border-b border-gray-200">
+                    <nav class="flex -mb-px">
+                        <button id="general-tab" class="settings-tab active py-4 px-6 text-sm font-medium border-b-2 border-medical-500 text-medical-600">
+                            <i class="fa-solid fa-sliders-h mr-2"></i>General
+                        </button>
+                        <button id="notifications-tab" class="settings-tab py-4 px-6 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">
+                            <i class="fa-solid fa-bell mr-2"></i>Notifications
+                        </button>
+                        <button id="security-tab" class="settings-tab py-4 px-6 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">
+                            <i class="fa-solid fa-shield-alt mr-2"></i>Security
+                        </button>
+                        <button id="backup-tab" class="settings-tab py-4 px-6 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">
+                            <i class="fa-solid fa-database mr-2"></i>Backup & Restore
+                        </button>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Settings Content -->
+            <div class="space-y-6">
+                <!-- General Settings -->
+                <div id="general-settings" class="settings-content active">
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Hospital Information</h3>
+                        <form class="space-y-4">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Hospital Name</label>
+                                    <input type="text" value="MediCare Hospital"
+                                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-medical-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Hospital Code</label>
+                                    <input type="text" value="MCH-001"
+                                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-medical-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Contact Email</label>
+                                    <input type="email" value="info@medicare-hospital.com"
+                                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-medical-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+                                    <input type="tel" value="+1 (555) 123-4567"
+                                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-medical-500">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Address</label>
+                                <textarea rows="3"
+                                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-medical-500">123 Medical Center Drive, Healthcare City, HC 12345</textarea>
+                            </div>
+                            <div class="flex justify-end">
+                                <button type="submit" class="px-4 py-2 bg-medical-600 hover:bg-medical-700 text-white font-medium rounded-md transition-colors">
+                                    Save Changes
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Appointment Settings</h3>
+                        <form class="space-y-4">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Default Appointment Duration</label>
+                                    <select class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-medical-500">
+                                        <option>15 minutes</option>
+                                        <option selected>30 minutes</option>
+                                        <option>45 minutes</option>
+                                        <option>60 minutes</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Max Appointments per Day</label>
+                                    <input type="number" value="50"
+                                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-medical-500">
+                                </div>
+                            </div>
+                            <div class="flex items-center">
+                                <input type="checkbox" id="auto-confirm" class="h-4 w-4 text-medical-600 rounded" checked>
+                                <label for="auto-confirm" class="ml-2 text-sm text-gray-700">Auto-confirm appointments</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input type="checkbox" id="email-notifications" class="h-4 w-4 text-medical-600 rounded" checked>
+                                <label for="email-notifications" class="ml-2 text-sm text-gray-700">Send email notifications for appointments</label>
+                            </div>
+                            <div class="flex justify-end">
+                                <button type="submit" class="px-4 py-2 bg-medical-600 hover:bg-medical-700 text-white font-medium rounded-md transition-colors">
+                                    Save Changes
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Notifications Settings -->
+                <div id="notifications-settings" class="settings-content hidden">
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Notification Preferences</h3>
+                        <form class="space-y-4">
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <label class="text-sm font-medium text-gray-700">Email Notifications</label>
+                                        <p class="text-sm text-gray-500">Receive notifications via email</p>
+                                    </div>
+                                    <input type="checkbox" class="h-4 w-4 text-medical-600 rounded" checked>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <label class="text-sm font-medium text-gray-700">SMS Notifications</label>
+                                        <p class="text-sm text-gray-500">Receive notifications via SMS</p>
+                                    </div>
+                                    <input type="checkbox" class="h-4 w-4 text-medical-600 rounded">
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <label class="text-sm font-medium text-gray-700">Push Notifications</label>
+                                        <p class="text-sm text-gray-500">Receive push notifications in the app</p>
+                                    </div>
+                                    <input type="checkbox" class="h-4 w-4 text-medical-600 rounded" checked>
+                                </div>
+                            </div>
+                            <div class="flex justify-end">
+                                <button type="submit" class="px-4 py-2 bg-medical-600 hover:bg-medical-700 text-white font-medium rounded-md transition-colors">
+                                    Save Preferences
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Security Settings -->
+                <div id="security-settings" class="settings-content hidden">
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Security Configuration</h3>
+                        <form class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Session Timeout</label>
+                                <select class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-medical-500">
+                                    <option>15 minutes</option>
+                                    <option>30 minutes</option>
+                                    <option selected>60 minutes</option>
+                                    <option>120 minutes</option>
+                                </select>
+                            </div>
+                            <div class="flex items-center">
+                                <input type="checkbox" id="two-factor" class="h-4 w-4 text-medical-600 rounded">
+                                <label for="two-factor" class="ml-2 text-sm text-gray-700">Enable two-factor authentication for admin accounts</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input type="checkbox" id="password-policy" class="h-4 w-4 text-medical-600 rounded" checked>
+                                <label for="password-policy" class="ml-2 text-sm text-gray-700">Enforce strong password policy</label>
+                            </div>
+                            <div class="flex justify-end">
+                                <button type="submit" class="px-4 py-2 bg-medical-600 hover:bg-medical-700 text-white font-medium rounded-md transition-colors">
+                                    Update Security
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Backup Settings -->
+                <div id="backup-settings" class="settings-content hidden">
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Backup & Restore</h3>
+                        <div class="space-y-4">
+                            <div class="bg-blue-50 border border-blue-200 rounded-md p-4">
+                                <div class="flex items-center">
+                                    <i class="fa-solid fa-info-circle text-blue-500 mr-2"></i>
+                                    <p class="text-sm text-blue-700">Last backup: 2024-12-21 02:00 AM</p>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <button class="px-4 py-3 bg-medical-600 hover:bg-medical-700 text-white font-medium rounded-md transition-colors flex items-center justify-center">
+                                    <i class="fa-solid fa-download mr-2"></i>
+                                    Create Backup
+                                </button>
+                                <button class="px-4 py-3 bg-green-600 hover:bg-green-700 text-white font-medium rounded-md transition-colors flex items-center justify-center">
+                                    <i class="fa-solid fa-upload mr-2"></i>
+                                    Restore Backup
+                                </button>
+                            </div>
+                            <div class="border-t border-gray-200 pt-4">
+                                <h4 class="text-sm font-medium text-gray-700 mb-2">Backup Schedule</h4>
+                                <select class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-medical-500">
+                                    <option>Daily at 2:00 AM</option>
+                                    <option>Weekly on Sunday at 2:00 AM</option>
+                                    <option>Monthly on 1st at 2:00 AM</option>
+                                    <option>Manual only</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+    // Update current date and time
+    function updateDateTime() {
+        const now = new Date();
+        const options = {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        };
+        document.getElementById('currentDateTime').textContent = now.toLocaleDateString('en-US', options);
+    }
+
+    // Update every minute
+    setInterval(updateDateTime, 60000);
+    updateDateTime();
+
+    // Tab functionality
+    document.querySelectorAll('.settings-tab').forEach(tab => {
+        tab.addEventListener('click', function() {
+            // Remove active class from all tabs and contents
+            document.querySelectorAll('.settings-tab').forEach(t => t.classList.remove('active', 'border-medical-500', 'text-medical-600'));
+            document.querySelectorAll('.settings-tab').forEach(t => t.classList.add('border-transparent', 'text-gray-500'));
+            document.querySelectorAll('.settings-content').forEach(c => c.classList.add('hidden'));
+
+            // Add active class to clicked tab
+            this.classList.add('active', 'border-medical-500', 'text-medical-600');
+            this.classList.remove('border-transparent', 'text-gray-500');
+
+            // Show corresponding content
+            const contentId = this.id.replace('-tab', '-settings');
+            document.getElementById(contentId).classList.remove('hidden');
+        });
+    });
+
+    // Auto-hide flash messages after 5 seconds
+    const flashMessage = document.querySelector('.bg-green-100, .bg-red-100, .bg-blue-100');
+    if (flashMessage) {
+        setTimeout(() => {
+            flashMessage.style.transition = 'opacity 0.5s ease';
+            flashMessage.style.opacity = '0';
+            setTimeout(() => flashMessage.remove(), 500);
+        }, 5000);
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Receptionists - Hospital Management System</title>
+
+    <!-- CSRF for AJAX -->
+    <meta name="_csrf" th:content="${_csrf?.token}">
+    <meta name="_csrf_header" th:content="${_csrf?.headerName}">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        medical: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .sidebar-item.active { background-color: #0ea5e9; color: white; }
+        .sidebar-item:hover:not(.active) { background-color: #e0f2fe; }
+        .stat-card { transition: transform 0.2s ease; }
+        .stat-card:hover { transform: translateY(-2px); }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans antialiased">
+<div class="flex min-h-screen">
+    <!-- Sidebar Navigation -->
+    <aside class="w-64 bg-medical-800 text-white flex flex-col">
+        <div class="p-4 border-b border-medical-700">
+            <h1 class="text-xl font-bold">MediCare Hospital</h1>
+            <p class="text-medical-200 text-sm">Admin Portal</p>
+        </div>
+
+        <div class="p-4 border-b border-medical-700 flex items-center space-x-3 py-5">
+            <div class="w-12 h-12 bg-medical-600 rounded-full flex items-center justify-center">
+                <i class="fa-solid fa-user-shield text-white text-lg"></i>
+            </div>
+            <div>
+                <p class="font-medium">Administrator</p>
+                <p class="text-medical-300 text-sm">System Admin</p>
+            </div>
+        </div>
+
+        <nav class="flex-1 p-4 overflow-y-auto">
+            <ul class="space-y-1">
+                <li>
+                    <a th:href="@{/admin/dashboard}" class="sidebar-item flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-gauge-high w-5 mr-3 text-center"></i>
+                        Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/admin/doctors}" class="sidebar-item flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-user-doctor w-5 mr-3 text-center"></i>
+                        Manage Doctors
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/admin/patients}" class="sidebar-item flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-user-injured w-5 mr-3 text-center"></i>
+                        Manage Patients
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/admin/receptionists}" class="sidebar-item active flex items-center px-4 py-3 rounded-md transition-colors">
+                        <i class="fa-solid fa-user-tie w-5 mr-3 text-center"></i>
+                        Manage Receptionists
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/admin/approvals}" class="sidebar-item flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-user-check w-5 mr-3 text-center"></i>
+                        Pending Approvals
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/admin/appointments}" class="sidebar-item flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-calendar-check w-5 mr-3 text-center"></i>
+                        All Appointments
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/admin/reports}" class="sidebar-item flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-chart-bar w-5 mr-3 text-center"></i>
+                        Reports & Analytics
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/admin/settings}" class="sidebar-item flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-cog w-5 mr-3 text-center"></i>
+                        System Settings
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="p-4 border-t border-medical-700">
+            <form th:action="@{/logout}" method="post" class="w-full">
+                <input type="hidden" th:name="${_csrf?.parameterName}" th:value="${_csrf?.token}"/>
+                <button type="submit" class="w-full flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                    <i class="fa-solid fa-right-from-bracket w-5 mr-3 text-center"></i>
+                    Logout
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col overflow-hidden">
+        <!-- Top Header -->
+        <header class="bg-white border-b border-gray-200">
+            <div class="flex items-center justify-between p-4">
+                <div class="flex items-center">
+                    <button class="text-gray-500 focus:outline-none lg:hidden">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <h2 class="ml-2 text-xl font-semibold text-gray-800">Manage Receptionists</h2>
+                </div>
+
+                <div class="flex items-center space-x-4">
+                    <div class="relative">
+                        <div class="flex items-center space-x-2 text-sm text-gray-600">
+                            <i class="fa-solid fa-clock"></i>
+                            <span id="currentDateTime"></span>
+                        </div>
+                    </div>
+
+                    <button class="relative text-gray-500 focus:outline-none">
+                        <i class="fa-solid fa-bell text-lg"></i>
+                        <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-4 w-4 flex items-center justify-center" th:text="${pendingApprovals}">3</span>
+                    </button>
+
+                    <div class="relative">
+                        <button class="flex items-center space-x-2 focus:outline-none">
+                            <div class="h-8 w-8 rounded-full bg-medical-600 flex items-center justify-center">
+                                <span class="text-white font-medium text-sm">A</span>
+                            </div>
+                            <span class="text-gray-700">Admin</span>
+                            <i class="fa-solid fa-chevron-down text-gray-400 text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto p-6 bg-gray-50">
+            <!-- Server-side Flash -->
+            <div th:if="${message}" class="mb-6 p-4 rounded-lg"
+                 th:classappend="${messageType == 'success' ? 'bg-green-100 text-green-700 border-l-4 border-green-500' :
+                                 messageType == 'error' ? 'bg-red-100 text-red-700 border-l-4 border-red-500' :
+                                 'bg-blue-100 text-blue-700 border-l-4 border-blue-500'}">
+                <div class="flex items-center">
+                    <i th:classappend="${messageType == 'success' ? 'fa-solid fa-check-circle' :
+                                       messageType == 'error' ? 'fa-solid fa-exclamation-circle' :
+                                       'fa-solid fa-info-circle'}"
+                       class="mr-2"></i>
+                    <span th:text="${message}"></span>
+                </div>
+            </div>
+
+            <!-- Client-side Flash Host -->
+            <div id="flashHost"></div>
+
+            <!-- Header Section -->
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold text-gray-800">Receptionist Management</h1>
+                <p class="text-gray-600 mt-2">Manage receptionist staff and permissions</p>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
+                <div class="stat-card bg-white rounded-lg shadow-sm p-5 border border-gray-200">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0">
+                            <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                                <i class="fa-solid fa-user-tie text-green-600"></i>
+                            </div>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-500">Total Receptionists</p>
+                            <p class="text-2xl font-semibold text-gray-900" th:text="${totalReceptionists}">15</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card bg-white rounded-lg shadow-sm p-5 border border-gray-200">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0">
+                            <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                                <i class="fa-solid fa-check-circle text-blue-600"></i>
+                            </div>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-500">Active</p>
+                            <p class="text-2xl font-semibold text-gray-900" th:text="${activeReceptionists}">12</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card bg-white rounded-lg shadow-sm p-5 border border-gray-200">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0">
+                            <div class="w-10 h-10 bg-yellow-100 rounded-lg flex items-center justify-center">
+                                <i class="fa-solid fa-clock text-yellow-600"></i>
+                            </div>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-500">Pending Approval</p>
+                            <p class="text-2xl font-semibold text-gray-900" th:text="${pendingReceptionists}">3</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card bg-white rounded-lg shadow-sm p-5 border border-gray-200">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0">
+                            <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+                                <i class="fa-solid fa-phone text-purple-600"></i>
+                            </div>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-500">Calls Today</p>
+                            <p class="text-2xl font-semibold text-gray-900" th:text="${callsToday}">47</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div class="flex-1">
+                        <div class="relative max-w-md">
+                            <input type="text" placeholder="Search receptionists..."
+                                   class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-medical-500">
+                            <i class="fa-solid fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        </div>
+                    </div>
+                    <div class="flex gap-3">
+                        <button class="px-4 py-2 bg-medical-600 hover:bg-medical-700 text-white font-medium rounded-lg transition-colors flex items-center">
+                            <i class="fa-solid fa-filter mr-2"></i>
+                            Filter
+                        </button>
+                        <button onclick="openAddReceptionistModal()" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition-colors flex items-center">
+                            <i class="fa-solid fa-plus mr-2"></i>
+                            Add Receptionist
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Receptionists Table -->
+            <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Receptionist</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contact</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Join Date</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                        <tr th:each="receptionist : ${receptionists}" class="hover:bg-gray-50 transition-colors"
+                            th:attr="data-row-id=${receptionist.id}">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0 h-10 w-10">
+                                        <div class="h-10 w-10 rounded-full bg-green-100 flex items-center justify-center">
+                                            <i class="fa-solid fa-user-tie text-green-600"></i>
+                                        </div>
+                                    </div>
+                                    <div class="ml-4">
+                                        <div class="text-sm font-medium text-gray-900" data-field="fullName" th:text="${receptionist.fullName}">Sarah Johnson</div>
+                                        <div class="text-sm text-gray-500">Receptionist</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900" data-field="email" th:text="${receptionist.email}">sarah@hospital.com</div>
+                                <div class="text-sm text-gray-500" data-field="phone" th:text="${receptionist.phone}">+1 (555) 987-6543</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span data-field="statusPill"
+                                      th:if="${receptionist.active and receptionist.approved}"
+                                      class="px-2.5 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+                                    Active
+                                </span>
+                                <span data-field="statusPill"
+                                      th:if="${!receptionist.approved}"
+                                      class="px-2.5 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                                    Pending
+                                </span>
+                                <span data-field="statusPill"
+                                      th:if="${receptionist.approved and !receptionist.active}"
+                                      class="px-2.5 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">
+                                    Inactive
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900" data-field="createdAt" th:text="${#temporals.format(receptionist.createdAt, 'yyyy-MM-dd')}">2024-01-15</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                <div class="flex space-x-2">
+                                    <!-- Edit (opens modal & pre-fills) -->
+                                    <button type="button"
+                                            class="text-medical-600 hover:text-medical-900"
+                                            title="Edit"
+                                            data-edit-btn
+                                            th:attr="data-id=${receptionist.id},
+                                                     data-fullname=${receptionist.fullName},
+                                                     data-email=${receptionist.email},
+                                                     data-phone=${receptionist.phone},
+                                                     data-address=${receptionist.address},
+                                                     data-active=${receptionist.active},
+                                                     data-approved=${receptionist.approved}">
+                                        <i class="fa-solid fa-edit"></i>
+                                    </button>
+
+                                    <!-- Delete -->
+                                    <form th:action="@{/admin/receptionists/{id}/delete(id=${receptionist.id})}"
+                                          method="post" class="inline"
+                                          onsubmit="return confirm('Are you sure you want to delete this receptionist?');">
+                                        <input type="hidden" th:name="${_csrf?.parameterName}" th:value="${_csrf?.token}"/>
+                                        <button type="submit" class="text-red-600 hover:text-red-900" title="Delete">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </form>
+
+                                    <!-- Approve -->
+                                    <form th:if="${!receptionist.approved}"
+                                          th:action="@{/admin/receptionists/{id}/approve(id=${receptionist.id})}"
+                                          method="post" class="inline">
+                                        <input type="hidden" th:name="${_csrf?.parameterName}" th:value="${_csrf?.token}"/>
+                                        <button type="submit" class="text-green-600 hover:text-green-900" title="Approve">
+                                            <i class="fa-solid fa-check"></i>
+                                        </button>
+                                    </form>
+
+                                    <!-- Toggle Active -->
+                                    <form th:if="${receptionist.approved}"
+                                          th:action="@{/admin/receptionists/{id}/toggle(id=${receptionist.id})}"
+                                          method="post" class="inline">
+                                        <input type="hidden" th:name="${_csrf?.parameterName}" th:value="${_csrf?.token}"/>
+                                        <button type="submit"
+                                                th:title="${receptionist.active ? 'Deactivate' : 'Activate'}"
+                                                th:classappend="${receptionist.active ? ' text-orange-600 hover:text-orange-900' : ' text-green-600 hover:text-green-900'}">
+                                            <i th:classappend="${receptionist.active ? ' fa-solid fa-pause' : ' fa-solid fa-play'}"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Empty State -->
+                <div th:if="${#lists.isEmpty(receptionists)}" class="text-center py-12">
+                    <i class="fa-solid fa-user-tie text-4xl text-gray-300 mb-3"></i>
+                    <p class="text-gray-500 text-lg">No receptionists found</p>
+                    <p class="text-gray-400 text-sm mt-1">Add new receptionists to get started</p>
+                </div>
+
+                <!-- Pagination -->
+                <div class="px-6 py-4 border-t border-gray-200">
+                    <div class="flex items-center justify-between">
+                        <div class="text-sm text-gray-700">
+                            Showing <span class="font-medium">1</span> to <span class="font-medium">10</span> of <span class="font-medium" th:text="${totalItems}">15</span> results
+                        </div>
+                        <div class="flex space-x-2">
+                            <button class="px-3 py-1 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+                                Previous
+                            </button>
+                            <button class="px-3 py-1 border border-gray-300 rounded-md text-sm font-medium text-white bg-medical-600 border-medical-600">
+                                1
+                            </button>
+                            <button class="px-3 py-1 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+                                2
+                            </button>
+                            <button class="px-3 py-1 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+                                Next
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Add Receptionist Modal -->
+<div id="addReceptionistModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden">
+    <div class="relative top-20 mx-auto p-5 border w-full max-w-2xl shadow-lg rounded-md bg-white">
+        <div class="mt-3">
+            <div class="flex justify-between items-center pb-3 border-b">
+                <h3 class="text-xl font-semibold text-gray-900">Add New Receptionist</h3>
+                <button onclick="closeAddReceptionistModal()" class="text-gray-400 hover:text-gray-600">
+                    <i class="fa-solid fa-times"></i>
+                </button>
+            </div>
+
+            <form th:action="@{/admin/receptionists/add}" method="post" class="space-y-4 mt-4">
+                <input type="hidden" th:name="${_csrf?.parameterName}" th:value="${_csrf?.token}"/>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                        <input type="text" name="fullName" required
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-medical-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                        <input type="email" name="email" required
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-medical-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                        <input type="tel" name="phone"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-medical-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                        <input type="password" name="password" required
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-medical-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Address</label>
+                    <textarea name="address" rows="3"
+                              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-medical-500"></textarea>
+                </div>
+
+                <div class="flex items-center">
+                    <input type="checkbox" name="autoApprove" id="autoApprove" class="h-4 w-4 text-medical-600 rounded">
+                    <label for="autoApprove" class="ml-2 text-sm text-gray-700">Auto-approve this receptionist</label>
+                </div>
+
+                <div class="flex justify-end space-x-3 pt-4">
+                    <button type="button" onclick="closeAddReceptionistModal()"
+                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                            class="px-4 py-2 text-sm font-medium text-white bg-medical-600 border border-transparent rounded-md hover:bg-medical-700">
+                        Add Receptionist
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Receptionist Modal (AJAX inline) -->
+<div id="editReceptionistModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden">
+    <div class="relative top-20 mx-auto p-5 border w-full max-w-2xl shadow-lg rounded-md bg-white">
+        <div class="mt-3">
+            <div class="flex justify-between items-center pb-3 border-b">
+                <h3 class="text-xl font-semibold text-gray-900">Edit Receptionist</h3>
+                <button type="button" onclick="closeEditReceptionistModal()" class="text-gray-400 hover:text-gray-600">
+                    <i class="fa-solid fa-times"></i>
+                </button>
+            </div>
+
+            <!-- Submitted via fetch to /admin/api/receptionists/{id} -->
+            <form id="editReceptionistForm" method="post" class="space-y-4 mt-4">
+                <input type="hidden" id="editReceptionistId" name="id">
+                <input type="hidden" th:name="${_csrf?.parameterName}" th:value="${_csrf?.token}"/>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="editFullName" class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                        <input type="text" id="editFullName" name="fullName" required
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-medical-500">
+                    </div>
+                    <div>
+                        <label for="editEmail" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                        <input type="email" id="editEmail" name="email" required
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-medical-500">
+                    </div>
+                    <div>
+                        <label for="editPhone" class="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                        <input type="tel" id="editPhone" name="phone"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-medical-500">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label for="editAddress" class="block text-sm font-medium text-gray-700 mb-1">Address</label>
+                        <textarea id="editAddress" name="address" rows="3"
+                                  class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-medical-500"></textarea>
+                    </div>
+                </div>
+
+                <div class="flex justify-end space-x-3 pt-4">
+                    <button type="button" onclick="closeEditReceptionistModal()"
+                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                            class="px-4 py-2 text-sm font-medium text-white bg-medical-600 border border-transparent rounded-md hover:bg-medical-700">
+                        Update Receptionist
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Header clock
+    function updateDateTime() {
+        const now = new Date();
+        const options = { weekday:'long', year:'numeric', month:'long', day:'numeric', hour:'2-digit', minute:'2-digit' };
+        const el = document.getElementById('currentDateTime');
+        if (el) el.textContent = now.toLocaleDateString('en-US', options);
+    }
+    setInterval(updateDateTime, 60000);
+    updateDateTime();
+
+    // Add modal
+    function openAddReceptionistModal() {
+        document.getElementById('addReceptionistModal').classList.remove('hidden');
+        document.body.classList.add('overflow-hidden');
+    }
+    function closeAddReceptionistModal() {
+        document.getElementById('addReceptionistModal').classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+    }
+
+    // Edit modal
+    function openEditReceptionistModal() {
+        document.getElementById('editReceptionistModal').classList.remove('hidden');
+        document.body.classList.add('overflow-hidden');
+    }
+    function closeEditReceptionistModal() {
+        document.getElementById('editReceptionistModal').classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+    }
+
+    // Flash helper
+    function showFlash(message, type) {
+        const host = document.getElementById('flashHost');
+        if (!host) return;
+        const color = type === 'success' ? ['bg-green-100','text-green-700','border-green-500']
+            : type === 'error'   ? ['bg-red-100','text-red-700','border-red-500']
+                : ['bg-blue-100','text-blue-700','border-blue-500'];
+        const el = document.createElement('div');
+        el.className = `mb-6 p-4 rounded-lg border-l-4 ${color[0]} ${color[1]} ${color[2]}`;
+        el.innerHTML = `
+          <div class="flex items-center">
+            <i class="fa-solid ${type==='success'?'fa-check-circle':type==='error'?'fa-exclamation-circle':'fa-info-circle'} mr-2"></i>
+            <span>${message}</span>
+          </div>`;
+        host.prepend(el);
+        setTimeout(() => { el.style.transition='opacity .5s'; el.style.opacity='0'; setTimeout(()=>el.remove(), 500); }, 4000);
+    }
+
+    // Build/replace the status pill
+    function setStatusPill(container, approved, active) {
+        if (!container) return;
+        container.className = 'px-2.5 py-1 text-xs font-semibold rounded-full';
+        if (!approved) {
+            container.classList.add('bg-yellow-100','text-yellow-800');
+            container.textContent = 'Pending';
+        } else if (approved && !active) {
+            container.classList.add('bg-red-100','text-red-800');
+            container.textContent = 'Inactive';
+        } else {
+            container.classList.add('bg-green-100','text-green-800');
+            container.textContent = 'Active';
+        }
+    }
+
+    // Update row after successful edit
+    function updateReceptionistRowInTable(updated) {
+        const row = document.querySelector(`[data-row-id="${updated.id}"]`);
+        if (!row) return;
+
+        const setText = (field, value) => {
+            const el = row.querySelector(`[data-field="${field}"]`);
+            if (el) el.textContent = value ?? '';
+        };
+
+        setText('fullName', updated.fullName);
+        setText('email', updated.email);
+        setText('phone', updated.phone);
+        setText('createdAt', updated.createdAt ? String(updated.createdAt).substring(0,10) : row.querySelector('[data-field="createdAt"]')?.textContent);
+
+        // Update status pill if backend returns approved/active
+        const pill = row.querySelector('[data-field="statusPill"]');
+        if (pill && Object.prototype.hasOwnProperty.call(updated, 'approved') && Object.prototype.hasOwnProperty.call(updated, 'active')) {
+            setStatusPill(pill, !!updated.approved, !!updated.active);
+        }
+
+        // Update data-* on the edit button so future edits are up to date
+        const btn = row.querySelector('[data-edit-btn]');
+        if (btn) {
+            btn.setAttribute('data-fullname', updated.fullName ?? '');
+            btn.setAttribute('data-email', updated.email ?? '');
+            btn.setAttribute('data-phone', updated.phone ?? '');
+            btn.setAttribute('data-address', updated.address ?? '');
+            if (Object.prototype.hasOwnProperty.call(updated, 'approved')) btn.setAttribute('data-approved', updated.approved);
+            if (Object.prototype.hasOwnProperty.call(updated, 'active')) btn.setAttribute('data-active', updated.active);
+        }
+    }
+
+    // Wire edit buttons to open modal with prefilled values
+    function wireEditButtons() {
+        const buttons = document.querySelectorAll('[data-edit-btn]');
+        buttons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.getElementById('editReceptionistId').value = btn.getAttribute('data-id');
+                document.getElementById('editFullName').value = btn.getAttribute('data-fullname') || '';
+                document.getElementById('editEmail').value = btn.getAttribute('data-email') || '';
+                document.getElementById('editPhone').value = btn.getAttribute('data-phone') || '';
+                document.getElementById('editAddress').value = btn.getAttribute('data-address') || '';
+                openEditReceptionistModal();
+            });
+        });
+    }
+
+    // Auto-hide initial server flash
+    const serverFlash = document.querySelector('.bg-green-100, .bg-red-100, .bg-blue-100');
+    if (serverFlash) {
+        setTimeout(() => {
+            serverFlash.style.transition = 'opacity 0.5s ease';
+            serverFlash.style.opacity = '0';
+            setTimeout(() => serverFlash.remove(), 500);
+        }, 5000);
+    }
+
+    // Close modals on ESC
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeAddReceptionistModal();
+            closeEditReceptionistModal();
+        }
+    });
+
+    // Close on backdrop click
+    ['addReceptionistModal','editReceptionistModal'].forEach(id => {
+        const modal = document.getElementById(id);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                if (id === 'addReceptionistModal') closeAddReceptionistModal();
+                if (id === 'editReceptionistModal') closeEditReceptionistModal();
+            }
+        });
+    });
+
+    // AJAX submit for Edit Receptionist (stay on page)
+    document.addEventListener('DOMContentLoaded', () => {
+        wireEditButtons();
+
+        const form = document.getElementById('editReceptionistForm');
+        if (!form) return;
+
+        const submitBtn = form.querySelector('button[type="submit"]');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // guard against double submit
+            if (form.dataset.submitting === 'true') return;
+            form.dataset.submitting = 'true';
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.classList.add('opacity-60', 'cursor-not-allowed');
+            }
+
+            const id = document.getElementById('editReceptionistId').value;
+            if (!id) {
+                showFlash('Missing receptionist id.', 'error');
+                form.dataset.submitting = 'false';
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+                }
+                return;
+            }
+
+            const token = document.querySelector('meta[name="_csrf"]')?.getAttribute('content');
+            const header = document.querySelector('meta[name="_csrf_header"]')?.getAttribute('content');
+
+            const fd = new FormData(form);
+            const body = new URLSearchParams(fd);
+
+            try {
+                const resp = await fetch(`/admin/api/receptionists/${encodeURIComponent(id)}`, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+                        ...(header && token ? { [header]: token } : {})
+                    },
+                    body
+                });
+
+                const data = await resp.json().catch(() => ({}));
+
+                if (!resp.ok || !data.ok) {
+                    showFlash(data.message || 'Error updating receptionist.', 'error');
+                } else {
+                    updateReceptionistRowInTable(data.receptionist || data.data || {});
+                    closeEditReceptionistModal();
+                    showFlash('Receptionist updated successfully!', 'success');
+                }
+            } catch {
+                showFlash('Network error while updating. Please try again.', 'error');
+            } finally {
+                form.dataset.submitting = 'false';
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+                }
+            }
+        }, { passive: false });
+    });
+</script>
+</body>
+</html>

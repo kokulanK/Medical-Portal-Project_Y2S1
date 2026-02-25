@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediCare Hospital - Quality Healthcare</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        medical: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                        }
+                    },
+                    animation: {
+                        'fade-in-up': 'fadeInUp 0.5s ease-out',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="font-sans antialiased">
+<!-- Navigation -->
+<nav class="bg-white shadow-lg sticky top-0 z-50 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4">
+        <div class="flex justify-between items-center py-4">
+            <div class="flex items-center">
+                <i class="fa-solid fa-house-medical text-medical-600 text-2xl mr-3"></i>
+                <span class="text-xl font-bold text-gray-800">MediCare Hospital</span>
+            </div>
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="#home" class="text-medical-600 font-medium relative group">
+                    Home
+                    <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-medical-600 transition-all group-hover:w-full"></span>
+                </a>
+                <a href="#services" class="text-gray-600 hover:text-medical-600 transition relative group">
+                    Services
+                    <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-medical-600 transition-all group-hover:w-full"></span>
+                </a>
+                <a href="#doctors" class="text-gray-600 hover:text-medical-600 transition relative group">
+                    Doctors
+                    <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-medical-600 transition-all group-hover:w-full"></span>
+                </a>
+                <a href="#about" class="text-gray-600 hover:text-medical-600 transition relative group">
+                    About
+                    <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-medical-600 transition-all group-hover:w-full"></span>
+                </a>
+                <a href="#contact" class="text-gray-600 hover:text-medical-600 transition relative group">
+                    Contact
+                    <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-medical-600 transition-all group-hover:w-full"></span>
+                </a>
+            </div>
+            <div class="flex items-center space-x-4">
+                <a th:href="@{/auth/login}" class="text-gray-600 hover:text-medical-600 transition">Login</a>
+                <a th:href="@{/patient/register}" class="bg-medical-600 hover:bg-medical-700 text-white px-4 py-2 rounded-lg transition transform hover:-translate-y-1 shadow-md hover:shadow-lg">Register</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section id="home" class="bg-gradient-to-r from-medical-500 to-medical-700 text-white relative overflow-hidden">
+    <div class="absolute inset-0 bg-black/10"></div>
+    <div class="max-w-7xl mx-auto px-4 py-20 relative z-10">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+            <div class="animate-fade-in-up">
+                <h1 class="text-4xl md:text-5xl font-bold mb-6 leading-tight">Quality Healthcare <span class="text-medical-100">Made Simple</span></h1>
+                <p class="text-xl mb-8 text-medical-100">Experience world-class medical care with our state-of-the-art facilities and expert healthcare professionals.</p>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <a th:href="@{/auth/login}" class="bg-white text-medical-600 px-6 py-3 rounded-lg font-semibold text-center hover:bg-gray-100 transition transform hover:-translate-y-1 shadow-lg hover:shadow-xl">
+                        Book Appointment
+                    </a>
+                    <a href="#services" class="border-2 border-white text-white px-6 py-3 rounded-lg font-semibold text-center hover:bg-white hover:text-medical-600 transition transform hover:-translate-y-1">
+                        Our Services
+                    </a>
+                </div>
+            </div>
+            <div class="relative animate-float">
+                <div class="bg-white/20 backdrop-blur-sm rounded-2xl p-6 shadow-2xl">
+                    <img src="https://images.unsplash.com/photo-1532938911079-1b06ac7ceec7?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                         alt="Medical Team" class="rounded-xl shadow-2xl">
+                </div>
+                <!-- Floating elements -->
+                <div class="absolute -top-4 -left-4 w-8 h-8 bg-medical-100 rounded-full opacity-70 animate-pulse"></div>
+                <div class="absolute -bottom-4 -right-4 w-12 h-12 bg-medical-100 rounded-full opacity-50 animate-pulse"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="py-12 bg-white">
+    <div class="max-w-7xl mx-auto px-4">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+            <div class="text-center">
+                <div class="text-3xl font-bold text-medical-600 mb-2">500+</div>
+                <div class="text-gray-600">Expert Doctors</div>
+            </div>
+            <div class="text-center">
+                <div class="text-3xl font-bold text-medical-600 mb-2">10K+</div>
+                <div class="text-gray-600">Happy Patients</div>
+            </div>
+            <div class="text-center">
+                <div class="text-3xl font-bold text-medical-600 mb-2">25+</div>
+                <div class="text-gray-600">Medical Departments</div>
+            </div>
+            <div class="text-center">
+                <div class="text-3xl font-bold text-medical-600 mb-2">24/7</div>
+                <div class="text-gray-600">Emergency Services</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Services Section -->
+<section id="services" class="py-20 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4">
+        <div class="text-center mb-16">
+            <h2 class="text-3xl font-bold text-gray-800 mb-4">Our Medical Services</h2>
+            <p class="text-gray-600 max-w-2xl mx-auto">Comprehensive healthcare services tailored to meet your medical needs with compassion and expertise.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 group">
+                <div class="w-12 h-12 bg-medical-100 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-heart-pulse text-medical-600 text-xl"></i>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-800 mb-3">Cardiology</h3>
+                <p class="text-gray-600">Comprehensive heart care with advanced diagnostic and treatment facilities.</p>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 group">
+                <div class="w-12 h-12 bg-medical-100 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-brain text-medical-600 text-xl"></i>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-800 mb-3">Neurology</h3>
+                <p class="text-gray-600">Expert care for neurological disorders and brain health management.</p>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 group">
+                <div class="w-12 h-12 bg-medical-100 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-baby text-medical-600 text-xl"></i>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-800 mb-3">Pediatrics</h3>
+                <p class="text-gray-600">Specialized healthcare for children from infancy through adolescence.</p>
+            </div>
+        </div>
+        <div class="text-center mt-12">
+            <a href="#" class="inline-flex items-center text-medical-600 font-semibold hover:text-medical-700 transition">
+                View All Services
+                <i class="fa-solid fa-arrow-right ml-2"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials Section -->
+<section class="py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4">
+        <div class="text-center mb-16">
+            <h2 class="text-3xl font-bold text-gray-800 mb-4">Patient Testimonials</h2>
+            <p class="text-gray-600 max-w-2xl mx-auto">Hear what our patients have to say about their experience at MediCare Hospital.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="bg-gray-50 p-6 rounded-xl border-l-4 border-medical-500">
+                <div class="flex items-center mb-4">
+                    <div class="w-12 h-12 bg-medical-100 rounded-full flex items-center justify-center text-medical-600 font-bold mr-4">
+                        JD
+                    </div>
+                    <div>
+                        <h4 class="font-semibold">John Doe</h4>
+                        <p class="text-gray-500 text-sm">Cardiology Patient</p>
+                    </div>
+                </div>
+                <p class="text-gray-600 italic">"The care I received at MediCare was exceptional. The doctors were knowledgeable and compassionate."</p>
+            </div>
+            <div class="bg-gray-50 p-6 rounded-xl border-l-4 border-medical-500">
+                <div class="flex items-center mb-4">
+                    <div class="w-12 h-12 bg-medical-100 rounded-full flex items-center justify-center text-medical-600 font-bold mr-4">
+                        SJ
+                    </div>
+                    <div>
+                        <h4 class="font-semibold">Sarah Johnson</h4>
+                        <p class="text-gray-500 text-sm">Pediatrics Patient</p>
+                    </div>
+                </div>
+                <p class="text-gray-600 italic">"My child received excellent care. The pediatric team was wonderful with children and very reassuring."</p>
+            </div>
+            <div class="bg-gray-50 p-6 rounded-xl border-l-4 border-medical-500">
+                <div class="flex items-center mb-4">
+                    <div class="w-12 h-12 bg-medical-100 rounded-full flex items-center justify-center text-medical-600 font-bold mr-4">
+                        MR
+                    </div>
+                    <div>
+                        <h4 class="font-semibold">Michael Roberts</h4>
+                        <p class="text-gray-500 text-sm">Neurology Patient</p>
+                    </div>
+                </div>
+                <p class="text-gray-600 italic">"The neurology department provided comprehensive care and clear explanations throughout my treatment."</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="bg-medical-600 text-white py-16 relative overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-r from-medical-700 to-medical-800 opacity-90"></div>
+    <div class="max-w-4xl mx-auto text-center px-4 relative z-10">
+        <h2 class="text-3xl font-bold mb-6">Ready to Take Control of Your Health?</h2>
+        <p class="text-xl mb-8 text-medical-100">Join thousands of patients who trust MediCare Hospital for their healthcare needs.</p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a th:href="@{/patient/register}" class="bg-white text-medical-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition transform hover:-translate-y-1 shadow-lg">
+                Register Now
+            </a>
+            <a th:href="@{/auth/login}" class="border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-medical-600 transition transform hover:-translate-y-1">
+                Patient Login
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="bg-gray-800 text-white py-12">
+    <div class="max-w-7xl mx-auto px-4">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div>
+                <div class="flex items-center mb-4">
+                    <i class="fa-solid fa-house-medical text-medical-400 text-2xl mr-3"></i>
+                    <span class="text-xl font-bold">MediCare Hospital</span>
+                </div>
+                <p class="text-gray-400 mb-4">Providing exceptional healthcare services with compassion and innovation.</p>
+                <div class="flex space-x-4">
+                    <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+            </div>
+            <div>
+                <h4 class="text-lg font-semibold mb-4">Quick Links</h4>
+                <ul class="space-y-2 text-gray-400">
+                    <li><a href="#home" class="hover:text-white transition">Home</a></li>
+                    <li><a href="#services" class="hover:text-white transition">Services</a></li>
+                    <li><a href="#doctors" class="hover:text-white transition">Doctors</a></li>
+                    <li><a href="#about" class="hover:text-white transition">About Us</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-lg font-semibold mb-4">Contact Info</h4>
+                <ul class="space-y-2 text-gray-400">
+                    <li class="flex items-center">
+                        <i class="fa-solid fa-location-dot mr-3 text-medical-400"></i>
+                        123 Medical Drive, Health City
+                    </li>
+                    <li class="flex items-center">
+                        <i class="fa-solid fa-phone mr-3 text-medical-400"></i>
+                        (555) 123-4567
+                    </li>
+                    <li class="flex items-center">
+                        <i class="fa-solid fa-envelope mr-3 text-medical-400"></i>
+                        info@medicare.com
+                    </li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-lg font-semibold mb-4">Emergency</h4>
+                <div class="bg-red-600 p-4 rounded-lg transform hover:-translate-y-1 transition shadow-lg">
+                    <p class="font-semibold">24/7 Emergency Services</p>
+                    <p class="text-lg font-bold">(555) 911-HELP</p>
+                </div>
+            </div>
+        </div>
+        <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
+            <p>&copy; 2025 MediCare Hospital. All rights reserved.</p>
+        </div>
+    </div>
+</footer>
+
+<script>
+    // Smooth scrolling for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+
+            const targetId = this.getAttribute('href');
+            if(targetId === '#') return;
+
+            const targetElement = document.querySelector(targetId);
+            if(targetElement) {
+                window.scrollTo({
+                    top: targetElement.offsetTop - 80,
+                    behavior: 'smooth'
+                });
+            }
+        });
+    });
+
+    // Sticky navigation effect
+    window.addEventListener('scroll', function() {
+        const nav = document.querySelector('nav');
+        if (window.scrollY > 100) {
+            nav.classList.add('shadow-xl');
+        } else {
+            nav.classList.remove('shadow-xl');
+        }
+    });
+</script>
+</body>
+</html>

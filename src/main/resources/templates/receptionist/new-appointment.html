@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Appointment - Hospital Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        medical: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .form-input:focus { box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1); }
+        .slot-card { transition: all 0.2s ease; }
+        .slot-card:hover { transform: translateY(-2px); }
+        .selected-slot { border-color: #0ea5e9; background-color: #f0f9ff; }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans antialiased">
+<div class="flex min-h-screen">
+    <!-- Sidebar Navigation -->
+    <aside class="w-64 bg-medical-800 text-white flex flex-col">
+        <div class="p-4 border-b border-medical-700">
+            <h1 class="text-xl font-bold">MediCare Hospital</h1>
+            <p class="text-medical-200 text-sm">Receptionist Portal</p>
+        </div>
+
+        <div class="p-4 border-b border-medical-700 flex items-center space-x-3 py-5">
+            <div class="w-12 h-12 bg-medical-600 rounded-full flex items-center justify-center">
+                <i class="fa-solid fa-user-tie text-white text-lg"></i>
+            </div>
+            <div>
+                <p class="font-medium">Receptionist</p>
+                <p class="text-medical-300 text-sm">Staff</p>
+            </div>
+        </div>
+
+        <nav class="flex-1 p-4 overflow-y-auto">
+            <ul class="space-y-1">
+                <li>
+                    <a th:href="@{/receptionist/dashboard}" class="flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-gauge-high w-5 mr-3 text-center"></i>
+                        Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/receptionist/appointments}" class="flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-calendar-check w-5 mr-3 text-center"></i>
+                        Appointments
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/receptionist/newappointment}" class="flex items-center px-4 py-3 bg-medical-700 text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-calendar-plus w-5 mr-3 text-center"></i>
+                        New Appointments
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="p-4 border-t border-medical-700">
+            <form th:action="@{/logout}" method="post" class="w-full">
+                <input type="hidden" th:name="${_csrf?.parameterName}" th:value="${_csrf?.token}"/>
+                <button type="submit" class="w-full flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                    <i class="fa-solid fa-right-from-bracket w-5 mr-3 text-center"></i>
+                    Logout
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col overflow-hidden">
+        <!-- Top Header -->
+        <header class="bg-white border-b border-gray-200">
+            <div class="flex items-center justify-between p-4">
+                <div class="flex items-center">
+                    <button class="text-gray-500 focus:outline-none lg:hidden">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <h2 class="ml-2 text-xl font-semibold text-gray-800">Schedule New Appointment</h2>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto p-5 bg-gray-50">
+            <!-- Flash bridge for toast -->
+            <div id="flash"
+                 th:if="${message}"
+                 class="hidden"
+                 th:data-message="${message}"
+                 th:data-type="${messageType}"></div>
+
+            <!-- Welcome Section -->
+            <div class="mb-6">
+                <h1 class="text-2xl font-bold text-gray-800">
+                    Schedule New Appointment
+                </h1>
+                <div class="text-gray-500 text-lg font-medium mt-2">
+                    Create a new appointment for a patient
+                </div>
+            </div>
+
+            <!-- Debug Information -->
+            <div th:if="${availableSlots != null}" class="mb-4 p-4 bg-blue-50 rounded-lg">
+                <p class="text-sm text-blue-700">
+                    Debug: Found <span th:text="${availableSlots.size()}">0</span> available slots
+                </p>
+            </div>
+
+            <!-- Patient Information Card -->
+            <div class="bg-white rounded-xl shadow p-6 mb-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                    <i class="fa-solid fa-user-injured text-medical-600 mr-2"></i>
+                    Patient Information
+                </h3>
+
+                <form th:action="@{/receptionist/newappointment}" th:object="${appointmentForm}" method="post" id="appointmentForm">
+                    <input type="hidden" th:name="${_csrf?.parameterName}" th:value="${_csrf?.token}"/>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <!-- Patient Name -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Patient Name</label>
+                            <input type="text"
+                                   th:field="*{patientName}"
+                                   id="patientName"
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-medical-500 form-input"
+                                   placeholder="Enter patient full name"
+                                   required>
+                            <div class="text-xs text-red-500 mt-1" th:if="${#fields.hasErrors('patientName')}" th:errors="*{patientName}"></div>
+                        </div>
+
+                        <!-- Contact Information -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Contact Phone</label>
+                            <input type="tel"
+                                   name="phone"
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-medical-500 form-input"
+                                   placeholder="Enter patient phone number">
+                        </div>
+                    </div>
+
+                    <!-- Hidden fields for selected slot -->
+                    <input type="hidden" th:field="*{doctorId}" id="selectedDoctorId">
+                    <input type="hidden" th:field="*{date}" id="selectedDate">
+                    <input type="hidden" th:field="*{time}" id="selectedTime">
+
+                    <!-- Reason for Visit -->
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Reason for Visit</label>
+                        <textarea name="reason"
+                                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-medical-500 form-input"
+                                  rows="3"
+                                  placeholder="Brief description of symptoms or reason for appointment"></textarea>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Available Doctors & Time Slots -->
+            <section class="mb-8">
+                <h3 class="text-xl font-semibold text-gray-700 mb-4 flex items-center">
+                    <i class="fas fa-calendar-alt mr-2 text-medical-600"></i>
+                    Available Doctors & Time Slots
+                </h3>
+
+                <!-- Available Slots Grid -->
+                <div th:if="${availableSlots != null and !availableSlots.isEmpty()}"
+                     class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+                     id="slotsContainer">
+
+                    <!-- Updated slots container using data-* attributes -->
+                    <div th:each="slot : ${availableSlots}"
+                         class="slot-card bg-white rounded-xl shadow p-6 border border-gray-200 cursor-pointer hover:shadow-md"
+                         th:data-doctor-id="${slot.doctor.id}"
+                         th:data-date="${#temporals.format(slot.date, 'yyyy-MM-dd')}"
+                         th:data-start-time="${#temporals.format(slot.startTime, 'HH:mm')}"
+                         th:data-doctor-name="${slot.doctor.fullName}"
+                         th:data-specialization="${slot.doctor.specialization}"
+                         onclick="selectSlot(this)">
+
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <h4 class="font-semibold text-lg text-gray-800" th:text="${slot.doctor.fullName}">Doctor Name</h4>
+                                <p class="text-gray-600 text-sm" th:text="${slot.doctor.specialization}">Specialization</p>
+                            </div>
+                            <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">Available</span>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="flex items-center text-gray-600">
+                                <i class="fa-solid fa-calendar-day w-5 text-medical-500"></i>
+                                <span class="ml-2" th:text="${#temporals.format(slot.date, 'MMMM dd, yyyy')}">Date</span>
+                            </div>
+                            <div class="flex items-center text-gray-600">
+                                <i class="fa-solid fa-clock w-5 text-medical-500"></i>
+                                <span class="ml-2"
+                                      th:text="|${#temporals.format(slot.startTime, 'HH:mm')} - ${#temporals.format(slot.endTime, 'HH:mm')}|">
+                                        Time Slot
+                                </span>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-4 border-t border-gray-200">
+                            <button type="button" class="w-full bg-medical-600 hover:bg-medical-700 text-white font-medium py-2 px-4 rounded-lg transition duration-200 flex items-center justify-center">
+                                <i class="fas fa-calendar-plus mr-2"></i> Select This Slot
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- No Slots State -->
+                <div th:if="${availableSlots == null or availableSlots.isEmpty()}"
+                     class="text-center py-8 bg-white rounded-xl shadow">
+                    <i class="fa-solid fa-calendar-times text-4xl text-gray-300 mb-3"></i>
+                    <p class="text-gray-500 text-lg">No available slots at the moment</p>
+                    <p class="text-gray-400 text-sm mt-1">Please check back later or contact administration</p>
+
+                    <!-- Debug info -->
+                    <div th:if="${availableSlots == null}" class="mt-4 p-3 bg-yellow-50 rounded-lg">
+                        <p class="text-yellow-700 text-sm">Debug: availableSlots is null</p>
+                    </div>
+                    <div th:if="${availableSlots != null and availableSlots.isEmpty()}" class="mt-4 p-3 bg-yellow-50 rounded-lg">
+                        <p class="text-yellow-700 text-sm">Debug: availableSlots is empty list</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Selected Appointment Summary -->
+            <div id="appointmentSummary" class="bg-medical-50 border border-medical-200 rounded-xl p-6 mb-6 hidden">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                    <i class="fa-solid fa-calendar-check text-medical-600 mr-2"></i>
+                    Appointment Summary
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-sm text-gray-600">Patient</p>
+                        <p id="summaryPatient" class="font-medium text-gray-800">-</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-600">Doctor</p>
+                        <p id="summaryDoctor" class="font-medium text-gray-800">-</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-600">Date & Time</p>
+                        <p id="summaryDateTime" class="font-medium text-gray-800">-</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-600">Duration</p>
+                        <p class="font-medium text-gray-800">30 minutes</p>
+                    </div>
+                </div>
+                <div class="mt-4 flex justify-end">
+                    <button type="submit" form="appointmentForm"
+                            class="px-6 py-3 bg-medical-600 hover:bg-medical-700 text-white font-medium rounded-lg transition-colors flex items-center">
+                        <i class="fa-solid fa-calendar-plus mr-2"></i>
+                        Schedule Appointment
+                    </button>
+                </div>
+            </div>
+
+            <!-- Toast Notification -->
+            <div id="toast" class="hidden fixed bottom-4 right-4 p-4 rounded-lg shadow-lg max-w-sm flex items-center">
+                <i id="toast-icon" class="mr-2"></i>
+                <p id="toast-message" class="font-medium"></p>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+    function showToast(message, type = 'success') {
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toast-message');
+        const toastIcon = document.getElementById('toast-icon');
+
+        toastMessage.textContent = message;
+
+        if (type === 'error') {
+            toast.className = 'fixed bottom-4 right-4 bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded-lg shadow-lg max-w-sm flex items-center';
+            toastIcon.className = 'fa-solid fa-circle-xmark mr-2';
+        } else {
+            toast.className = 'fixed bottom-4 right-4 bg-green-100 border-l-4 border-green-500 text-green-700 p-4 rounded-lg shadow-lg max-w-sm flex items-center';
+            toastIcon.className = 'fa-solid fa-circle-check mr-2';
+        }
+
+        toast.classList.remove('hidden');
+        setTimeout(() => toast.classList.add('hidden'), 3000);
+    }
+
+    function formatDate(dateString) {
+        try {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+        } catch (e) {
+            return dateString;
+        }
+    }
+
+    function formatTime(timeString) {
+        try {
+            const [hours, minutes] = timeString.split(':');
+            const hour = parseInt(hours);
+            const ampm = hour >= 12 ? 'PM' : 'AM';
+            const displayHour = hour % 12 || 12;
+            return `${displayHour}:${minutes} ${ampm}`;
+        } catch (e) {
+            return timeString;
+        }
+    }
+
+    function selectSlot(element) {
+        const doctorId = element.dataset.doctorId;
+        const date = element.dataset.date;
+        const time = element.dataset.startTime;
+        const doctorName = element.dataset.doctorName;
+        const specialization = element.dataset.specialization;
+
+        document.querySelectorAll('.slot-card').forEach(card => {
+            card.classList.remove('selected-slot', 'border-medical-500');
+        });
+
+        element.classList.add('selected-slot', 'border-medical-500');
+
+        document.getElementById('selectedDoctorId').value = doctorId;
+        document.getElementById('selectedDate').value = date;
+        document.getElementById('selectedTime').value = time;
+
+        updateAppointmentSummary(doctorName, specialization, date, time);
+
+        document.getElementById('appointmentSummary').classList.remove('hidden');
+        document.getElementById('appointmentSummary').scrollIntoView({
+            behavior: 'smooth',
+            block: 'nearest'
+        });
+    }
+
+    function updateAppointmentSummary(doctorName, specialization, date, time) {
+        const patientName = document.getElementById('patientName').value || 'Not specified';
+
+        document.getElementById('summaryPatient').textContent = patientName;
+        document.getElementById('summaryDoctor').textContent = `${doctorName} - ${specialization}`;
+        document.getElementById('summaryDateTime').textContent = `${formatDate(date)} at ${formatTime(time)}`;
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        document.getElementById('patientName').addEventListener('input', function() {
+            if (!document.getElementById('appointmentSummary').classList.contains('hidden')) {
+                const doctorName = document.getElementById('summaryDoctor').textContent.split(' - ')[0];
+                const specialization = document.getElementById('summaryDoctor').textContent.split(' - ')[1];
+                const date = document.getElementById('selectedDate').value;
+                const time = document.getElementById('selectedTime').value;
+
+                if (doctorName && date && time) {
+                    updateAppointmentSummary(doctorName, specialization, date, time);
+                }
+            }
+        });
+
+        const flash = document.getElementById('flash');
+        if (flash) {
+            const msg = flash.dataset.message || '';
+            const type = (flash.dataset.type || 'success').toLowerCase();
+            if (msg) showToast(msg, type);
+        }
+
+        const slotsContainer = document.getElementById('slotsContainer');
+        if (slotsContainer) {
+            console.log('Slots container found with', slotsContainer.children.length, 'children');
+        }
+    });
+</script>
+</body>
+</html>

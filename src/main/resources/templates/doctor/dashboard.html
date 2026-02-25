@@ -1,39 +1,377 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Doctor Dashboard</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Doctor Dashboard - Hospital Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        medical: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
 </head>
-<body>
-<h1>Welcome, <span th:text="${currentDoctor.fullName}"></span></h1>
-
-<nav>
-    <ul>
-        <li><a th:href="@{/doctor/dashboard}">Dashboard</a></li>
-        <li><a th:href="@{/doctor/profile}">Profile</a></li>
-        <li><a th:href="@{/doctor/availability}">Availability</a></li>
-        <li><a th:href="@{/doctor/appointments}">Appointments</a></li>
-        <li><a th:href="@{/doctor/lab-request}">Lab Test Request</a></li> <!-- ✅ Added -->
-        <li><a th:href="@{/logout}">Logout</a></li>
-    </ul>
-
-</nav>
-
-<h2>Upcoming Appointments</h2>
-<table>
-    <thead>
-    <tr>
-        <th>Patient</th>
-        <th>Date & Time</th>
-        <th>Reason</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="app : ${appointments}">
-        <td th:text="${app.patientName}"></td>
-        <td th:text="${app.appointmentTime}"></td>
-        <td th:text="${app.reason}"></td>
-    </tr>
-    </tbody>
-</table>
+<body class="bg-gray-50 font-sans antialiased">
+<div class="flex min-h-screen">
+    <!-- Sidebar Navigation -->
+    <aside class="w-64 bg-medical-800 text-white flex flex-col">
+        <div class="p-4 border-b border-medical-700">
+            <h1 class="text-xl font-bold">MediCare Hospital</h1>
+            <p class="text-medical-200 text-sm">Doctor Portal</p>
+        </div>
+        <div class="p-4 border-b border-medical-700 flex items-center space-x-3 py-5">
+            <div class="w-12 h-12 bg-medical-600 rounded-full flex items-center justify-center">
+                <i class="fa-solid fa-user-doctor text-white text-lg"></i>
+            </div>
+            <div>
+                <p class="font-medium" th:text="${currentDoctor.fullName}">Dr. Jonathan Smith</p>
+                <p class="text-medical-300 text-sm" th:text="${currentDoctor.specialization}">Cardiologist</p>
+            </div>
+        </div>
+        <nav class="flex-1 p-4 overflow-y-auto">
+            <ul class="space-y-1">
+                <li>
+                    <a th:href="@{/doctor/dashboard}" class="flex items-center px-4 py-3 bg-medical-700 text-white rounded-md">
+                        <i class="fa-solid fa-gauge-high w-5 mr-3 text-center"></i>
+                        Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/doctor/profile}" class="flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-user w-5 mr-3 text-center"></i>
+                        Profile
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/doctor/availability}" class="flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-calendar-days w-5 mr-3 text-center"></i>
+                        Availability
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/doctor/appointments}" class="flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-calendar-check w-5 mr-3 text-center"></i>
+                        Appointments
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/doctor/patients}" class="flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-users w-5 mr-3 text-center"></i>
+                        Patients
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/doctor/lab-request}" class="flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-flask w-5 mr-3 text-center"></i>
+                        Lab Test Requests
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/doctor/prescriptions}" class="flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-prescription w-5 mr-3 text-center"></i>
+                        Prescriptions
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/doctor/change-password}" class="flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-lock w-5 mr-3 text-center"></i>
+                        Change Password
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        <div class="p-4 border-t border-medical-700">
+            <a th:href="@{/logout}" class="flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                <i class="fa-solid fa-right-from-bracket w-5 mr-3 text-center"></i>
+                Logout
+            </a>
+        </div>
+    </aside>
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col overflow-hidden">
+        <!-- Top Header -->
+        <header class="bg-white border-b border-gray-200">
+            <div class="flex items-center justify-between p-4">
+                <div class="flex items-center">
+                    <button class="text-gray-500 focus:outline-none lg:hidden">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <h2 class="ml-2 text-xl font-semibold text-gray-800">Doctor Dashboard</h2>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="relative text-gray-500 focus:outline-none">
+                        <i class="fa-solid fa-bell text-lg"></i>
+                        <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-4 w-4 flex items-center justify-center">3</span>
+                    </button>
+                    <div class="relative">
+                        <button class="flex items-center space-x-2 focus:outline-none">
+                            <div class="h-8 w-8 rounded-full bg-medical-600 flex items-center justify-center">
+                                <span class="text-white font-medium text-sm" th:text="${#strings.substring(currentDoctor.fullName, 0, 1)}">J</span>
+                            </div>
+                            <span class="text-gray-700" th:text="${currentDoctor.fullName}">Dr. Smith</span>
+                            <i class="fa-solid fa-chevron-down text-gray-400 text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto p-5 bg-gray-50">
+            <!-- Success/Error Messages -->
+            <div th:if="${message}"
+                 th:classappend="${messageType} == 'success' ? 'bg-green-100 border-green-500 text-green-700' : 'bg-red-100 border-red-500 text-red-700'"
+                 class="mb-6 p-4 border-l-4 rounded-md flex items-center space-x-2">
+                <i th:class="${messageType} == 'success' ? 'fas fa-check-circle text-green-500' : 'fas fa-exclamation-circle text-red-500'"></i>
+                <p class="text-sm font-medium" th:text="${message}"></p>
+            </div>
+            <!-- Welcome Banner -->
+            <div class="bg-gradient-to-r from-medical-600 to-medical-700 rounded-lg shadow-md p-6 text-white mb-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between">
+                    <div>
+                        <h2 class="text-2xl font-bold">Good morning, <span th:text="${currentDoctor.fullName}">Dr. Name</span></h2>
+                        <p class="mt-1 text-medical-100">You have <span class="font-semibold" th:text="${todayAppointmentsCount} + ' appointments'">8 appointments</span> today</p>
+                    </div>
+                    <div class="mt-4 md:mt-0">
+                        <p class="text-medical-100">Today is <span id="current-date" class="font-medium">Monday, December 22, 2024</span></p>
+                    </div>
+                </div>
+            </div>
+            <!-- Dashboard Stats -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
+                <div class="bg-white rounded-lg shadow-sm p-5 border border-gray-200">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0">
+                            <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                                <i class="fa-solid fa-calendar-check text-blue-600"></i>
+                            </div>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-500">Today's Appointments</p>
+                            <p class="text-2xl font-semibold text-gray-900" th:text="${todayAppointmentsCount}">8</p>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <p class="text-xs text-gray-500"><span class="text-green-600 font-medium"><i class="fa-solid fa-arrow-up"></i> 2.5%</span> from yesterday</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-sm p-5 border border-gray-200">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0">
+                            <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                                <i class="fa-solid fa-user-injured text-green-600"></i>
+                            </div>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-500">Total Patients</p>
+                            <p class="text-2xl font-semibold text-gray-900" th:text="${totalPatients}">247</p>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <p class="text-xs text-gray-500"><span class="text-green-600 font-medium"><i class="fa-solid fa-arrow-up"></i> 5.2%</span> this month</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-sm p-5 border border-gray-200">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0">
+                            <div class="w-10 h-10 bg-yellow-100 rounded-lg flex items-center justify-center">
+                                <i class="fa-solid fa-flask-vial text-yellow-600"></i>
+                            </div>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-500">Pending Lab Results</p>
+                            <p class="text-2xl font-semibold text-gray-900" th:text="${pendingLabResults}">12</p>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <p class="text-xs text-gray-500"><span class="text-red-600 font-medium"><i class="fa-solid fa-arrow-down"></i> 1.3%</span> from last week</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-sm p-5 border border-gray-200">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0">
+                            <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+                                <i class="fa-solid fa-clock text-purple-600"></i>
+                            </div>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-500">Avg. Waiting Time</p>
+                            <p class="text-2xl font-semibold text-gray-900" th:text="${avgWaitingTime}">18m</p>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <p class="text-xs text-gray-500"><span class="text-green-600 font-medium"><i class="fa-solid fa-arrow-down"></i> 3.1%</span> from last month</p>
+                    </div>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <!-- Upcoming Appointments Section -->
+                <div class="lg:col-span-2 bg-white rounded-lg shadow-sm border border-gray-200">
+                    <div class="px-5 py-4 border-b border-gray-200 flex items-center justify-between">
+                        <h2 class="text-lg font-semibold text-gray-900">Upcoming Appointments</h2>
+                        <button class="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-medical-500 transition-colors">
+                            <i class="fa-solid fa-plus mr-2 text-xs"></i>
+                            New Appointment
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                            <tr>
+                                <th scope="col" class="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Patient
+                                </th>
+                                <th scope="col" class="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Time
+                                </th>
+                                <th scope="col" class="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Reason
+                                </th>
+                                <th scope="col" class="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Status
+                                </th>
+                            </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                            <tr th:each="app : ${appointments}" class="hover:bg-gray-50 transition-colors">
+                                <td class="px-5 py-4 whitespace-nowrap">
+                                    <div class="flex items-center">
+                                        <div class="flex-shrink-0 h-9 w-9">
+                                            <div class="h-9 w-9 rounded-full bg-gray-200 flex items-center justify-center">
+                                                <i class="fa-solid fa-user text-gray-600"></i>
+                                            </div>
+                                        </div>
+                                        <div class="ml-3">
+                                            <div class="text-sm font-medium text-gray-900"
+                                                 th:text="${app.patient?.fullName ?: 'Unknown Patient'}">Kokulan</div>
+                                            <div class="text-xs text-gray-500" th:text="'ID: #' + ${app.patient?.id ?: '12345'}">ID: #12345</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-5 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-900"
+                                         th:text="${#temporals.format(app.appointmentTime, 'HH:mm')}">21:12</div>
+                                    <div class="text-xs text-gray-500"
+                                         th:text="${#temporals.format(app.appointmentDate, 'MMM dd, yyyy')}">Oct 30, 2025</div>
+                                </td>
+                                <td class="px-5 py-4">
+                                    <div class="text-sm text-gray-900" th:text="${app.reason}">sdvfnsj</div>
+                                </td>
+                                <td class="px-5 py-4 whitespace-nowrap">
+                                    <span th:switch="${app.status}"
+                                          class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
+                                        <span th:case="SCHEDULED" class="bg-yellow-100 text-yellow-800">Scheduled</span>
+                                        <span th:case="COMPLETED" class="bg-green-100 text-green-800">Completed</span>
+                                        <span th:case="CANCELLED" class="bg-red-100 text-red-800">Cancelled</span>
+                                        <span th:case="NO_SHOW" class="bg-gray-100 text-gray-800">No Show</span>
+                                    </span>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="p-4 border-t border-gray-200 flex items-center justify-between">
+                        <p class="text-sm text-gray-700">Showing <span class="font-medium" th:text="${appointments.size()}">5</span> of <span class="font-medium" th:text="${totalAppointments}">18</span> appointments</p>
+                        <a th:href="@{/doctor/appointments}" class="text-sm font-medium text-medical-600 hover:text-medical-500">View all appointments</a>
+                    </div>
+                </div>
+                <!-- Right Sidebar - Quick Actions & Notifications -->
+                <div class="space-y-5">
+                    <!-- Quick Actions -->
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+                        <div class="px-5 py-4 border-b border-gray-200">
+                            <h2 class="text-lg font-semibold text-gray-900">Quick Actions</h2>
+                        </div>
+                        <div class="p-4 space-y-3">
+                            <a href="#" class="flex items-center p-3 rounded-lg bg-gray-50 hover:bg-medical-50 transition-colors">
+                                <div class="w-8 h-8 rounded-full bg-medical-100 flex items-center justify-center mr-3">
+                                    <i class="fa-solid fa-file-medical text-medical-600"></i>
+                                </div>
+                                <span class="text-sm font-medium text-gray-700">New Prescription</span>
+                            </a>
+                            <a href="#" class="flex items-center p-3 rounded-lg bg-gray-50 hover:bg-medical-50 transition-colors">
+                                <div class="w-8 h-8 rounded-full bg-medical-100 flex items-center justify-center mr-3">
+                                    <i class="fa-solid fa-flask text-medical-600"></i>
+                                </div>
+                                <span class="text-sm font-medium text-gray-700">Lab Test Request</span>
+                            </a>
+                            <a href="#" class="flex items-center p-3 rounded-lg bg-gray-50 hover:bg-medical-50 transition-colors">
+                                <div class="w-8 h-8 rounded-full bg-medical-100 flex items-center justify-center mr-3">
+                                    <i class="fa-solid fa-notes-medical text-medical-600"></i>
+                                </div>
+                                <span class="text-sm font-medium text-gray-700">Patient Notes</span>
+                            </a>
+                        </div>
+                    </div>
+                    <!-- Notifications -->
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+                        <div class="px-5 py-4 border-b border-gray-200 flex items-center justify-between">
+                            <h2 class="text-lg font-semibold text-gray-900">Notifications</h2>
+                            <span class="bg-medical-100 text-medical-800 text-xs font-medium px-2.5 py-0.5 rounded-full">3 New</span>
+                        </div>
+                        <div class="p-4 space-y-4">
+                            <div class="flex">
+                                <div class="flex-shrink-0 mr-3">
+                                    <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center">
+                                        <i class="fa-solid fa-flask-vial text-blue-600 text-xs"></i>
+                                    </div>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-900">Lab results ready</p>
+                                    <p class="text-xs text-gray-500">Patient: Robert Johnson</p>
+                                    <p class="text-xs text-gray-400">10 minutes ago</p>
+                                </div>
+                            </div>
+                            <div class="flex">
+                                <div class="flex-shrink-0 mr-3">
+                                    <div class="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center">
+                                        <i class="fa-solid fa-calendar-plus text-green-600 text-xs"></i>
+                                    </div>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-900">New appointment scheduled</p>
+                                    <p class="text-xs text-gray-500">Tomorrow at 9:00 AM</p>
+                                    <p class="text-xs text-gray-400">45 minutes ago</p>
+                                </div>
+                            </div>
+                            <div class="flex">
+                                <div class="flex-shrink-0 mr-3">
+                                    <div class="w-8 h-8 rounded-full bg-yellow-100 flex items-center justify-center">
+                                        <i class="fa-solid fa-exclamation-circle text-yellow-600 text-xs"></i>
+                                    </div>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-900">Patient rescheduled</p>
+                                    <p class="text-xs text-gray-500">Jennifer Walters - Now at 2:00 PM</p>
+                                    <p class="text-xs text-gray-400">2 hours ago</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<script>
+    // Set current date in welcome banner
+    const now = new Date();
+    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    const el = document.getElementById('current-date');
+    if (el) el.textContent = now.toLocaleDateString('en-US', options);
+</script>
 </body>
 </html>

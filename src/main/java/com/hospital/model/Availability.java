@@ -24,11 +24,8 @@ public class Availability {
     @Column(nullable = false)
     private LocalTime endTime;
 
-    // Default constructor
-    public Availability() {
-    }
+    public Availability() {}
 
-    // Getters and Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public Doctor getDoctor() { return doctor; }

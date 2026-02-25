@@ -19,6 +19,7 @@ public class DoctorService {
         this.passwordEncoder = passwordEncoder;
     }
 
+    /** ---------------- REGISTER ---------------- */
     public Doctor registerDoctor(DoctorRegistrationDto dto) {
         Doctor doctor = new Doctor();
         doctor.setFullName(dto.getFullName());
@@ -34,6 +35,7 @@ public class DoctorService {
         return doctorRepository.save(doctor);
     }
 
+    /** ---------------- UPDATE PROFILE ---------------- */
     public void updateDoctorProfile(Long doctorId, Doctor updatedDoctor) {
         Doctor existing = doctorRepository.findById(doctorId)
                 .orElseThrow(() -> new IllegalArgumentException("Doctor not found"));
@@ -47,8 +49,23 @@ public class DoctorService {
         doctorRepository.save(existing);
     }
 
+    /** ---------------- CHANGE PASSWORD ---------------- */
+    public boolean changePassword(Long doctorId, String currentPassword, String newPassword) {
+        Doctor doctor = doctorRepository.findById(doctorId)
+                .orElseThrow(() -> new IllegalArgumentException("Doctor not found"));
+
+        if (!passwordEncoder.matches(currentPassword, doctor.getPassword())) {
+            return false; // current password incorrect
+        }
+
+        doctor.setPassword(passwordEncoder.encode(newPassword));
+        doctorRepository.save(doctor);
+        return true;
+    }
+
+    /** ---------------- SEND RESET EMAIL ---------------- */
     public void sendPasswordResetEmail(String email) {
-        // Implementation would go here
+        // For now, just logs it (replace with JavaMailSender if needed)
         System.out.println("Password reset email sent to: " + email);
     }
 }

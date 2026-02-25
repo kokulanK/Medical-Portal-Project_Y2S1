@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab Technician Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        medical: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 font-sans antialiased">
+<div class="flex min-h-screen">
+    <!-- Sidebar Navigation -->
+    <aside class="w-64 bg-medical-800 text-white flex flex-col">
+        <div class="p-4 border-b border-medical-700">
+            <h1 class="text-xl font-bold">MediCare Hospital</h1>
+            <p class="text-medical-200 text-sm">Lab Technician Portal</p>
+        </div>
+
+        <div class="p-4 border-b border-medical-700 flex items-center space-x-3 py-5">
+            <div class="w-12 h-12 bg-medical-600 rounded-full flex items-center justify-center">
+                <i class="fa-solid fa-flask text-white text-lg"></i>
+            </div>
+            <div>
+                <p class="font-medium" th:text="${currentLabTech.fullName}">Lab Technician</p>
+                <p class="text-medical-300 text-sm">Lab Technician</p>
+            </div>
+        </div>
+
+        <nav class="flex-1 p-4 overflow-y-auto">
+            <ul class="space-y-1">
+                <li>
+                    <a th:href="@{/lab-tech/dashboard}" class="flex items-center px-4 py-3 bg-medical-700 text-white rounded-md">
+                        <i class="fa-solid fa-gauge-high w-5 mr-3 text-center"></i>
+                        Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/lab-tech/profile}" class="flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-user w-5 mr-3 text-center"></i>
+                        Profile
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/lab-tech/reset-password}" class="flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-lock w-5 mr-3 text-center"></i>
+                        Change Password
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="p-4 border-t border-medical-700">
+            <a th:href="@{/logout}" class="flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                <i class="fa-solid fa-right-from-bracket w-5 mr-3 text-center"></i>
+                Logout
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col overflow-hidden">
+        <!-- Top Header -->
+        <header class="bg-white border-b border-gray-200">
+            <div class="flex items-center justify-between p-4">
+                <div class="flex items-center">
+                    <button class="text-gray-500 focus:outline-none lg:hidden">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <h2 class="ml-2 text-xl font-semibold text-gray-800">Dashboard</h2>
+                </div>
+
+                <div class="flex items-center space-x-4">
+                    <button class="relative text-gray-500 focus:outline-none">
+                        <i class="fa-solid fa-bell text-lg"></i>
+                        <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-4 w-4 flex items-center justify-center">3</span>
+                    </button>
+
+                    <div class="relative">
+                        <button class="flex items-center space-x-2 focus:outline-none">
+                            <div class="h-8 w-8 rounded-full bg-medical-600 flex items-center justify-center">
+                                <span class="text-white font-medium text-sm" th:text="${#strings.substring(currentLabTech.fullName, 0, 1)}">L</span>
+                            </div>
+                            <span class="text-gray-700" th:text="${currentLabTech.fullName}">Lab Technician</span>
+                            <i class="fa-solid fa-chevron-down text-gray-400 text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto p-5 bg-gray-50">
+            <!-- Success/Error Messages -->
+            <div th:if="${message}"
+                 th:classappend="${messageType} == 'success' ? 'bg-green-50 border-green-400 text-green-800' : 'bg-red-50 border-red-400 text-red-800'"
+                 class="mb-6 p-4 border-l-4 rounded-md flex items-start space-x-3">
+                <div class="flex-shrink-0">
+                    <i th:class="${messageType} == 'success' ? 'fas fa-check-circle' : 'fas fa-exclamation-circle'" class="text-lg"></i>
+                </div>
+                <div class="flex-1">
+                    <p th:text="${message}" class="text-sm font-medium"></p>
+                </div>
+            </div>
+
+            <!-- Queue Section -->
+            <div class="mb-8">
+                <h2 class="text-xl font-semibold mb-4 text-gray-800">Pending Tests (Queue)</h2>
+                <div th:if="${#lists.isEmpty(queue)}" class="text-gray-500 bg-white p-6 rounded-lg shadow text-center">
+                    <i class="fa-solid fa-inbox text-4xl text-gray-300 mb-3"></i>
+                    <p>No pending tests in queue.</p>
+                </div>
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" th:if="${not #lists.isEmpty(queue)}">
+                    <div th:each="t : ${queue}" class="bg-white p-6 rounded-lg shadow border hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="flex-1">
+                                <h3 class="text-lg font-bold text-gray-800" th:text="${t.testType}">CBC</h3>
+                                <p class="text-gray-600 text-sm mt-1">
+                                    Patient: <span class="font-medium" th:text="${t.appointment?.patient?.fullName ?: 'Unknown'}">John Doe</span>
+                                </p>
+                                <p class="text-gray-600 text-sm mt-1">
+                                    Requested: <span th:text="${t.requestedAt != null ? #temporals.format(t.requestedAt,'yyyy-MM-dd HH:mm') : 'Not set'}">2025-10-01 10:00</span>
+                                </p>
+                                <p class="text-gray-600 text-sm mt-1" th:if="${t.testDetails}">
+                                    Details: <span th:text="${t.testDetails}">-</span>
+                                </p>
+                            </div>
+                            <span th:class="${'status-' + #strings.toLowerCase(t.status)}"
+                                  class="px-3 py-1 rounded-full text-xs font-semibold capitalize"
+                                  th:text="${#strings.toLowerCase(t.status)}">requested</span>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="mt-4 space-y-2">
+                            <!-- Accept Form -->
+                            <form th:if="${t.status == 'REQUESTED'}" th:action="@{|/lab-tech/tests/${t.id}/accept|}" method="post" class="flex space-x-2">
+                                <input type="text" name="technicianName"
+                                       class="flex-1 border border-gray-300 rounded-md px-3 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-medical-500"
+                                       placeholder="Your name"
+                                       th:value="${currentLabTech.fullName}"/>
+                                <button type="submit" class="bg-medical-600 text-white px-3 py-1 rounded-md hover:bg-medical-700 transition-colors text-sm">
+                                    Accept
+                                </button>
+                            </form>
+
+                            <!-- Start Form -->
+                            <form th:if="${t.status == 'REQUESTED' or t.status == 'ACCEPTED'}" th:action="@{|/lab-tech/tests/${t.id}/start|}" method="post" class="flex">
+                                <button type="submit" class="w-full bg-yellow-600 text-white px-3 py-2 rounded-md hover:bg-yellow-700 transition-colors text-sm">
+                                    <i class="fa-solid fa-play mr-1"></i> Start
+                                </button>
+                            </form>
+
+                            <!-- Complete Form -->
+                            <form th:if="${t.status == 'ACCEPTED' or t.status == 'IN_PROGRESS'}"
+                                  th:action="@{|/lab-tech/tests/${t.id}/complete|}"
+                                  method="post"
+                                  enctype="multipart/form-data"
+                                  class="space-y-2">
+                                <textarea name="resultSummary"
+                                          class="w-full border border-gray-300 rounded-md px-3 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-medical-500"
+                                          rows="2"
+                                          placeholder="Result summary"></textarea>
+                                <input type="file" name="reportFile"
+                                       class="w-full border border-gray-300 rounded-md px-3 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-medical-500"
+                                       accept=".pdf,.png,.jpg,.jpeg"/>
+                                <button type="submit" class="w-full bg-green-600 text-white px-3 py-2 rounded-md hover:bg-green-700 transition-colors text-sm">
+                                    <i class="fa-solid fa-flag-checkered mr-1"></i> Complete
+                                </button>
+                            </form>
+
+                            <!-- Send to Doctor Form -->
+                            <form th:if="${t.status == 'COMPLETED'}" th:action="@{|/lab-tech/tests/${t.id}/send|}" method="post" class="flex">
+                                <button type="submit" class="w-full bg-purple-600 text-white px-3 py-2 rounded-md hover:bg-purple-700 transition-colors text-sm">
+                                    <i class="fa-solid fa-paper-plane mr-1"></i> Send to Doctor
+                                </button>
+                            </form>
+
+                            <!-- Delete Form -->
+                            <form th:action="@{|/lab-tech/tests/${t.id}/delete|}" method="post"
+                                  onsubmit="return confirm('Are you sure you want to delete this test?');"
+                                  class="flex">
+                                <button type="submit" class="w-full bg-red-600 text-white px-3 py-2 rounded-md hover:bg-red-700 transition-colors text-sm">
+                                    <i class="fa-solid fa-trash mr-1"></i> Delete
+                                </button>
+                            </form>
+
+                            <!-- Report Download -->
+                            <div th:if="${t.reportFilePath}" class="text-center">
+                                <a th:href="@{|/lab-tech/tests/${t.id}/report|}"
+                                   class="inline-flex items-center text-medical-600 hover:text-medical-700 text-sm">
+                                    <i class="fa-solid fa-file-arrow-down mr-1"></i> Download Report
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- All Tests Section -->
+            <div>
+                <h2 class="text-xl font-semibold mb-4 text-gray-800">All Tests</h2>
+                <div th:if="${#lists.isEmpty(all)}" class="text-gray-500 bg-white p-6 rounded-lg shadow text-center">
+                    <i class="fa-solid fa-flask text-4xl text-gray-300 mb-3"></i>
+                    <p>No tests available.</p>
+                </div>
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" th:if="${not #lists.isEmpty(all)}">
+                    <div th:each="t : ${all}" class="bg-white p-6 rounded-lg shadow border hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="flex-1">
+                                <h3 class="text-lg font-bold text-gray-800" th:text="${t.testType}">CBC</h3>
+                                <p class="text-gray-600 text-sm mt-1">
+                                    Patient: <span class="font-medium" th:text="${t.appointment?.patient?.fullName ?: 'Unknown'}">John Doe</span>
+                                </p>
+                                <p class="text-gray-600 text-sm mt-1">
+                                    Requested: <span th:text="${t.requestedAt != null ? #temporals.format(t.requestedAt,'yyyy-MM-dd HH:mm') : 'Not set'}">2025-10-01 10:00</span>
+                                </p>
+                                <p class="text-gray-600 text-sm mt-1" th:if="${t.technicianName}">
+                                    Technician: <span th:text="${t.technicianName}">Tech</span>
+                                </p>
+                                <div th:if="${t.resultSummary}" class="mt-2">
+                                    <p class="text-gray-700 text-sm font-medium">Summary:</p>
+                                    <p class="text-gray-600 text-sm whitespace-pre-line" th:text="${t.resultSummary}">Summary text...</p>
+                                </div>
+                            </div>
+                            <span th:class="${'status-' + #strings.toLowerCase(t.status)}"
+                                  class="px-3 py-1 rounded-full text-xs font-semibold capitalize"
+                                  th:text="${#strings.toLowerCase(t.status)}">requested</span>
+                        </div>
+
+                        <!-- Action Buttons for All Tests -->
+                        <div class="mt-4 space-y-2">
+                            <!-- Status-specific actions -->
+                            <form th:if="${t.status == 'REQUESTED'}" th:action="@{|/lab-tech/tests/${t.id}/accept|}" method="post" class="flex space-x-2">
+                                <input type="text" name="technicianName"
+                                       class="flex-1 border border-gray-300 rounded-md px-3 py-1 text-sm"
+                                       placeholder="Your name"
+                                       th:value="${currentLabTech.fullName}"/>
+                                <button type="submit" class="bg-medical-600 text-white px-3 py-1 rounded-md hover:bg-medical-700 text-sm">
+                                    Accept
+                                </button>
+                            </form>
+
+                            <form th:if="${t.status == 'REQUESTED' or t.status == 'ACCEPTED'}" th:action="@{|/lab-tech/tests/${t.id}/start|}" method="post">
+                                <button type="submit" class="w-full bg-yellow-600 text-white px-3 py-2 rounded-md hover:bg-yellow-700 text-sm">
+                                    Start
+                                </button>
+                            </form>
+
+                            <form th:if="${t.status == 'COMPLETED'}" th:action="@{|/lab-tech/tests/${t.id}/send|}" method="post">
+                                <button type="submit" class="w-full bg-purple-600 text-white px-3 py-2 rounded-md hover:bg-purple-700 text-sm">
+                                    Send to Doctor
+                                </button>
+                            </form>
+
+                            <!-- Report Download -->
+                            <div th:if="${t.reportFilePath}" class="text-center mb-2">
+                                <a th:href="@{|/lab-tech/tests/${t.id}/report|}"
+                                   class="inline-flex items-center text-medical-600 hover:text-medical-700 text-sm">
+                                    <i class="fa-solid fa-file-arrow-down mr-1"></i> Download Report
+                                </a>
+                            </div>
+
+                            <!-- Delete Button -->
+                            <form th:action="@{|/lab-tech/tests/${t.id}/delete|}" method="post"
+                                  onsubmit="return confirm('Are you sure you want to delete this test?');">
+                                <button type="submit" class="w-full bg-red-600 text-white px-3 py-2 rounded-md hover:bg-red-700 text-sm">
+                                    <i class="fa-solid fa-trash mr-1"></i> Delete
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<style>
+    .status-requested { background-color: #dbeafe; color: #1e40af; }
+    .status-accepted { background-color: #e0f2fe; color: #0369a1; }
+    .status-in_progress { background-color: #fef3c7; color: #d97706; }
+    .status-completed { background-color: #dcfce7; color: #166534; }
+    .status-sent_to_doctor { background-color: #f3e8ff; color: #7e22ce; }
+</style>
+</body>
+</html>

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Dashboard - Hospital Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        medical: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .card-hover { transition: transform 0.2s, box-shadow 0.2s; }
+        .card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans antialiased">
+<div class="flex min-h-screen">
+    <!-- Sidebar Navigation -->
+    <aside class="w-64 bg-medical-800 text-white flex flex-col">
+        <div class="p-4 border-b border-medical-700">
+            <h1 class="text-xl font-bold">MediCare Hospital</h1>
+            <p class="text-medical-200 text-sm">Patient Portal</p>
+        </div>
+
+        <div class="p-4 border-b border-medical-700 flex items-center space-x-3 py-5">
+            <div class="w-12 h-12 bg-medical-600 rounded-full flex items-center justify-center">
+                <i class="fa-solid fa-user-injured text-white text-lg"></i>
+            </div>
+            <div>
+                <p class="font-medium" th:text="${patient.fullName}">John Doe</p>
+                <p class="text-medical-300 text-sm">Patient</p>
+            </div>
+        </div>
+
+        <nav class="flex-1 p-4 overflow-y-auto">
+            <ul class="space-y-1">
+                <li>
+                    <a th:href="@{/patient/dashboard}" class="flex items-center px-4 py-3 bg-medical-700 text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-gauge-high w-5 mr-3 text-center"></i>
+                        Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/patient/profile}" class="flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-user w-5 mr-3 text-center"></i>
+                        Edit Profile
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/patient/appointments}" class="flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-calendar-check w-5 mr-3 text-center"></i>
+                        Appointments
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/patient/prescriptions}" class="flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-file-medical w-5 mr-3 text-center"></i>
+                        Prescriptions
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/patient/billing}" class="flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-credit-card w-5 mr-3 text-center"></i>
+                        Billing
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/patient/lab-reports}" class="flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-file-medical-alt w-5 mr-3 text-center"></i>
+                        Lab Reports
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/patient/change-password}" class="flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-lock w-5 mr-3 text-center"></i>
+                        Change Password
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="p-4 border-t border-medical-700 space-y-2">
+            <form th:action="@{/logout}" method="post" class="w-full">
+                <button type="submit" class="w-full flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                    <i class="fa-solid fa-right-from-bracket w-5 mr-3 text-center"></i>
+                    Logout
+                </button>
+            </form>
+            <form th:action="@{/patient/delete}" method="post" onsubmit="return confirmDelete()" class="w-full">
+                <button type="submit" class="w-full flex items-center px-4 py-3 text-red-400 hover:bg-red-900 hover:text-white rounded-md transition-colors">
+                    <i class="fa-solid fa-trash w-5 mr-3 text-center"></i>
+                    Delete Account
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col overflow-hidden">
+        <!-- Top Header -->
+        <header class="bg-white border-b border-gray-200">
+            <div class="flex items-center justify-between p-4">
+                <div class="flex items-center">
+                    <button class="text-gray-500 focus:outline-none lg:hidden">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <h2 class="ml-2 text-xl font-semibold text-gray-800">Patient Dashboard</h2>
+                </div>
+
+                <div class="flex items-center space-x-4">
+                    <button class="relative text-gray-500 focus:outline-none">
+                        <i class="fa-solid fa-bell text-lg"></i>
+                        <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-4 w-4 flex items-center justify-center">2</span>
+                    </button>
+
+                    <div class="relative">
+                        <button class="flex items-center space-x-2 focus:outline-none">
+                            <div class="h-8 w-8 rounded-full bg-medical-600 flex items-center justify-center">
+                                <span class="text-white font-medium text-sm" th:text="${#strings.substring(patient.fullName, 0, 1)}">J</span>
+                            </div>
+                            <span class="text-gray-700" th:text="${patient.fullName}">John Doe</span>
+                            <i class="fa-solid fa-chevron-down text-gray-400 text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto p-5 bg-gray-50">
+            <!-- Welcome Section -->
+            <div class="mb-8">
+                <h1 class="text-2xl font-bold text-gray-800">
+                    Welcome, <span th:text="${patient.fullName}">John Doe</span>
+                </h1>
+                <div id="datetime" class="text-gray-500 text-lg font-medium mt-2"></div>
+            </div>
+
+            <!-- Dashboard Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                <!-- Appointments Card -->
+                <a th:href="@{/patient/appointments}" class="bg-white rounded-xl shadow p-6 flex items-center space-x-4 card-hover">
+                    <div class="w-12 h-12 rounded-full bg-medical-100 flex items-center justify-center">
+                        <i class="fa-solid fa-calendar-check text-medical-600 text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-800">Appointments</h3>
+                        <p class="text-gray-500 text-sm">View and manage your appointments</p>
+                    </div>
+                </a>
+
+                <!-- Prescriptions Card -->
+                <a th:href="@{/patient/prescriptions}" class="bg-white rounded-xl shadow p-6 flex items-center space-x-4 card-hover">
+                    <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center">
+                        <i class="fa-solid fa-file-medical text-green-600 text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-800">Prescriptions</h3>
+                        <p class="text-gray-500 text-sm">Check your prescriptions</p>
+                    </div>
+                </a>
+
+                <!-- Billing Card -->
+                <a th:href="@{/patient/billing}" class="bg-white rounded-xl shadow p-6 flex items-center space-x-4 card-hover">
+                    <div class="w-12 h-12 rounded-full bg-yellow-100 flex items-center justify-center">
+                        <i class="fa-solid fa-credit-card text-yellow-600 text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-800">Billing</h3>
+                        <p class="text-gray-500 text-sm">View bills and payments</p>
+                    </div>
+                </a>
+
+                <!-- Edit Profile Card -->
+                <a th:href="@{/patient/profile}" class="bg-white rounded-xl shadow p-6 flex items-center space-x-4 card-hover">
+                    <div class="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center">
+                        <i class="fa-solid fa-user text-purple-600 text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-800">Edit Profile</h3>
+                        <p class="text-gray-500 text-sm">Update your personal details</p>
+                    </div>
+                </a>
+
+                <!-- Change Password Card -->
+                <a th:href="@{/patient/change-password}" class="bg-white rounded-xl shadow p-6 flex items-center space-x-4 card-hover">
+                    <div class="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
+                        <i class="fa-solid fa-lock text-red-600 text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-800">Change Password</h3>
+                        <p class="text-gray-500 text-sm">Secure your account</p>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Recent Activity Section -->
+            <div class="bg-white rounded-xl shadow">
+                <div class="p-6 border-b">
+                    <h2 class="text-xl font-bold text-gray-800">Recent Activity</h2>
+                </div>
+                <div class="p-6">
+                    <div class="space-y-4">
+                        <div class="flex items-start space-x-4">
+                            <div class="w-10 h-10 rounded-full bg-medical-100 flex items-center justify-center mt-1">
+                                <i class="fa-solid fa-calendar-check text-medical-600"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium">Appointment Scheduled</p>
+                                <p class="text-gray-500 text-sm">You have an appointment with Dr. Smith on October 25, 2023 at 10:00 AM</p>
+                                <p class="text-gray-400 text-xs mt-1">2 days ago</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-4">
+                            <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center mt-1">
+                                <i class="fa-solid fa-file-medical text-green-600"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium">New Prescription</p>
+                                <p class="text-gray-500 text-sm">Dr. Johnson has prescribed you medication for your condition</p>
+                                <p class="text-gray-400 text-xs mt-1">1 week ago</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-4">
+                            <div class="w-10 h-10 rounded-full bg-yellow-100 flex items-center justify-center mt-1">
+                                <i class="fa-solid fa-credit-card text-yellow-600"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium">Payment Received</p>
+                                <p class="text-gray-500 text-sm">Your payment of $150 has been processed successfully</p>
+                                <p class="text-gray-400 text-xs mt-1">2 weeks ago</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+    function confirmDelete() {
+        return confirm("Are you sure you want to permanently delete your account?");
+    }
+
+    function updateDateTime() {
+        const now = new Date();
+        const options = {
+            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+            hour: '2-digit', minute: '2-digit', second: '2-digit'
+        };
+        document.getElementById('datetime').innerText = now.toLocaleDateString('en-US', options);
+    }
+    setInterval(updateDateTime, 1000);
+    updateDateTime();
+</script>
+
+</body>
+</html>

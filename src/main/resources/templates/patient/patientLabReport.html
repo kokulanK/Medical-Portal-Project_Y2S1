@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Lab Reports - Hospital Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        medical: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .form-input:focus { box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1); }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans antialiased">
+<div class="flex min-h-screen">
+    <!-- Sidebar Navigation -->
+    <aside class="w-64 bg-medical-800 text-white flex flex-col">
+        <div class="p-4 border-b border-medical-700">
+            <h1 class="text-xl font-bold">MediCare Hospital</h1>
+            <p class="text-medical-200 text-sm">Patient Portal</p>
+        </div>
+
+        <div class="p-4 border-b border-medical-700 flex items-center space-x-3 py-5">
+            <div class="w-12 h-12 bg-medical-600 rounded-full flex items-center justify-center">
+                <i class="fa-solid fa-user-injured text-white text-lg"></i>
+            </div>
+            <div>
+                <p class="font-medium" th:text="${patient.fullName}">Patient Name</p>
+                <p class="text-medical-300 text-sm">Patient</p>
+            </div>
+        </div>
+
+        <nav class="flex-1 p-4 overflow-y-auto">
+            <ul class="space-y-1">
+                <li>
+                    <a th:href="@{/patient/dashboard}" class="flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-gauge-high w-5 mr-3 text-center"></i>
+                        Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/patient/profile}" class="flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-user w-5 mr-3 text-center"></i>
+                        Edit Profile
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/patient/appointments}" class="flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-calendar-check w-5 mr-3 text-center"></i>
+                        Appointments
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/patient/prescriptions}" class="flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-file-medical w-5 mr-3 text-center"></i>
+                        Prescriptions
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/patient/billing}" class="flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-credit-card w-5 mr-3 text-center"></i>
+                        Billing
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/patient/lab-reports}" class="flex items-center px-4 py-3 bg-medical-700 text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-file-medical-alt w-5 mr-3 text-center"></i>
+                        Lab Reports
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/patient/change-password}" class="flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-lock w-5 mr-3 text-center"></i>
+                        Change Password
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="p-4 border-t border-medical-700 space-y-2">
+            <form th:action="@{/logout}" method="post" class="w-full">
+                <button type="submit" class="w-full flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                    <i class="fa-solid fa-right-from-bracket w-5 mr-3 text-center"></i>
+                    Logout
+                </button>
+            </form>
+            <form th:action="@{/patient/delete}" method="post" onsubmit="return confirmDelete()" class="w-full">
+                <button type="submit" class="w-full flex items-center px-4 py-3 text-red-400 hover:bg-red-900 hover:text-white rounded-md transition-colors">
+                    <i class="fa-solid fa-trash w-5 mr-3 text-center"></i>
+                    Delete Account
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col overflow-hidden">
+        <!-- Top Header -->
+        <header class="bg-white border-b border-gray-200">
+            <div class="flex items-center justify-between p-4">
+                <div class="flex items-center">
+                    <button class="text-gray-500 focus:outline-none lg:hidden">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <h2 class="ml-2 text-xl font-semibold text-gray-800">My Lab Reports</h2>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="relative">
+                        <button class="flex items-center space-x-2 focus:outline-none">
+                            <div class="h-8 w-8 rounded-full bg-medical-600 flex items-center justify-center">
+                                <span class="text-white font-medium text-sm" th:text="${#strings.substring(patient.fullName, 0, 1)}">P</span>
+                            </div>
+                            <span class="text-gray-700" th:text="${patient.fullName}">Patient</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Section -->
+        <main class="flex-1 overflow-y-auto p-5 bg-gray-50">
+            <div class="flex flex-col md:flex-row md:items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800">My Lab Reports</h2>
+                    <p class="mt-1 text-gray-600">View your laboratory test results and reports</p>
+                </div>
+            </div>
+
+            <!-- Success/Error Messages -->
+            <div th:if="${message}"
+                 th:classappend="${messageType} == 'success' ? 'bg-green-50 border-green-400 text-green-800' : 'bg-red-50 border-red-400 text-red-800'"
+                 class="mb-6 p-4 border-l-4 rounded-md flex items-start space-x-3">
+                <div class="flex-shrink-0">
+                    <i th:class="${messageType} == 'success' ? 'fas fa-check-circle' : 'fas fa-exclamation-circle'" class="text-lg"></i>
+                </div>
+                <div class="flex-1">
+                    <p th:text="${message}" class="text-sm font-medium"></p>
+                </div>
+            </div>
+
+            <!-- Lab Reports Table -->
+            <div class="bg-white shadow rounded-lg overflow-hidden">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Test Type</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Doctor</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Requested Date</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Completed Date</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                    <tr th:each="labTest : ${labTests}" class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm font-medium text-gray-900" th:text="${labTest.testType}">Blood Test</div>
+                            <div class="text-sm text-gray-500" th:text="${labTest.testDetails}">Complete blood count</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900"
+                            th:text="${labTest.appointment?.doctor?.fullName}">Dr. Smith</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="inline-flex rounded-full px-2 py-1 text-xs font-semibold"
+                                  th:text="${labTest.status}"
+                                  th:classappend="
+                                    ${labTest.status == 'REQUESTED'} ? 'bg-blue-100 text-blue-800' :
+                                    (${labTest.status == 'ACCEPTED'} ? 'bg-sky-100 text-sky-800' :
+                                    (${labTest.status == 'IN_PROGRESS'} ? 'bg-yellow-100 text-yellow-800' :
+                                    (${labTest.status == 'COMPLETED'} ? 'bg-green-100 text-green-800' :
+                                    (${labTest.status == 'SENT_TO_DOCTOR'} ? 'bg-purple-100 text-purple-800' :
+                                    'bg-gray-100 text-gray-800'))))">
+                                REQUESTED
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900"
+                            th:text="${labTest.requestedAt != null ? #temporals.format(labTest.requestedAt, 'yyyy-MM-dd HH:mm') : '-'}">-</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900"
+                            th:text="${labTest.completedAt != null ? #temporals.format(labTest.completedAt, 'yyyy-MM-dd HH:mm') : '-'}">-</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <a th:if="${labTest.reportFilePath != null and labTest.status == 'COMPLETED'}"
+                               th:href="@{|/patient/lab-reports/${labTest.id}/download|}"
+                               class="text-medical-600 hover:text-medical-900 mr-3">
+                                <i class="fa-solid fa-download mr-1"></i> Download
+                            </a>
+                            <span th:if="${labTest.reportFilePath == null or labTest.status != 'COMPLETED'}"
+                                  class="text-gray-400">Not available</span>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(labTests)}">
+                        <td class="px-6 py-4 text-center text-gray-500" colspan="6">No lab reports found.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+    function confirmDelete() {
+        return confirm("Are you sure you want to permanently delete your account? This action cannot be undone.");
+    }
+</script>
+
+</body>
+</html>

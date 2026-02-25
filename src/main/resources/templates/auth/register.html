@@ -1,85 +1,189 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Doctor Registration</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Registration | MedConnect</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        medblue: '#1e40af',
+                        medlight: '#3b82f6',
+                        meddark: '#0f172a',
+                    }
+                }
+            }
+        }
+    </script>
     <style>
-        .error { color: red; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            min-height: 100vh;
+        }
+        .error { color: #dc2626; font-size: 0.875rem; margin-top: 0.25rem; }
+        .card-shadow { box-shadow: 0 10px 30px -15px rgba(0, 0, 0, 0.1); }
+        .input-focus:focus { box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25); }
     </style>
 </head>
-<body>
-<h1>Doctor Registration</h1>
+<body class="bg-gray-50">
+<div class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-4xl w-full space-y-8">
+        <div class="text-center">
+            <div class="flex items-center justify-center mb-6">
+                <div class="bg-medblue p-3 rounded-full mr-4">
+                    <i class="fas fa-heartbeat text-white text-3xl"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-meddark">MedConnect</h1>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-900">Doctor Registration</h2>
+            <p class="mt-2 text-gray-600">Join our medical community</p>
+        </div>
 
-<form th:action="@{/auth/register}" th:object="${doctor}" method="post">
-    <!-- Display global errors -->
-    <div th:if="${#fields.hasGlobalErrors()}">
-        <p class="error" th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
+        <div class="bg-white rounded-xl card-shadow p-8">
+
+            <!-- Flash success or error messages -->
+            <div th:if="${message}" class="p-4 mb-6 rounded-md text-white font-medium"
+                 th:classappend="${messageType=='success'} ? 'bg-green-500' : 'bg-red-500'">
+                <div class="flex items-center">
+                    <i class="fas fa-check-circle mr-2" th:if="${messageType=='success'}"></i>
+                    <i class="fas fa-exclamation-circle mr-2" th:if="${messageType=='error'}"></i>
+                    <span th:text="${message}"></span>
+                </div>
+            </div>
+
+            <!-- Registration Form -->
+            <form th:action="@{/auth/register}" th:object="${doctor}" method="post" class="space-y-6">
+                <!-- CSRF Token -->
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+                <!-- Display global errors -->
+                <div th:if="${#fields.hasGlobalErrors()}" class="p-4 bg-red-100 border-l-4 border-red-500 text-red-700 rounded-md">
+                    <div class="flex items-center">
+                        <i class="fas fa-exclamation-circle mr-2"></i>
+                        <div>
+                            <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Personal Information -->
+                <div class="border-b border-gray-200 pb-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                        <i class="fas fa-user mr-2 text-medblue"></i> Personal Information
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">Full Name *</label>
+                            <input type="text" th:field="*{fullName}" required
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none input-focus transition duration-200"
+                                   placeholder="Dr. John Smith">
+                            <span class="error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
+                        </div>
+
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">Email Address *</label>
+                            <input type="email" th:field="*{email}" required
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none input-focus transition duration-200"
+                                   placeholder="doctor@hospital.com">
+                            <span class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+                        </div>
+
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">Password *</label>
+                            <input type="password" th:field="*{password}" required
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none input-focus transition duration-200"
+                                   placeholder="••••••••">
+                            <span class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+                        </div>
+
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">Confirm Password *</label>
+                            <input type="password" th:field="*{confirmPassword}" required
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none input-focus transition duration-200"
+                                   placeholder="••••••••">
+                            <span class="error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></span>
+                        </div>
+
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">Phone Number</label>
+                            <input type="tel" th:field="*{phone}"
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none input-focus transition duration-200"
+                                   placeholder="+1 (555) 123-4567">
+                            <span class="error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></span>
+                        </div>
+
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">Address</label>
+                            <textarea th:field="*{address}" rows="3"
+                                      class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none input-focus transition duration-200"
+                                      placeholder="123 Medical Center Dr, City, State 12345"></textarea>
+                            <span class="error" th:if="${#fields.hasErrors('address')}" th:errors="*{address}"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Professional Information -->
+                <div class="border-b border-gray-200 pb-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                        <i class="fas fa-stethoscope mr-2 text-medblue"></i> Professional Information
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">Specialization *</label>
+                            <input type="text" th:field="*{specialization}" required
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none input-focus transition duration-200"
+                                   placeholder="Cardiology, Neurology, etc.">
+                            <span class="error" th:if="${#fields.hasErrors('specialization')}" th:errors="*{specialization}"></span>
+                        </div>
+
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">License Number *</label>
+                            <input type="text" th:field="*{licenseNumber}" required
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none input-focus transition duration-200"
+                                   placeholder="MD123456789">
+                            <span class="error" th:if="${#fields.hasErrors('licenseNumber')}" th:errors="*{licenseNumber}"></span>
+                        </div>
+
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">Hospital Affiliation</label>
+                            <input type="text" th:field="*{hospitalAffiliation}"
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none input-focus transition duration-200"
+                                   placeholder="City General Hospital">
+                            <span class="error" th:if="${#fields.hasErrors('hospitalAffiliation')}" th:errors="*{hospitalAffiliation}"></span>
+                        </div>
+
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">Qualifications</label>
+                            <textarea th:field="*{qualifications}" rows="3"
+                                      class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none input-focus transition duration-200"
+                                      placeholder="MD, PhD, Board Certified..."></textarea>
+                            <span class="error" th:if="${#fields.hasErrors('qualifications')}" th:errors="*{qualifications}"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="flex items-center justify-between pt-6">
+                    <p class="text-gray-600">
+                        Already registered?
+                        <a th:href="@{/auth/login}" class="text-medlight hover:text-medblue font-medium transition duration-200">
+                            Login here
+                        </a>
+                    </p>
+                    <button type="submit" class="bg-medlight hover:bg-medblue text-white font-bold py-3 px-8 rounded-lg transition duration-300 transform hover:scale-[1.02] flex items-center">
+                        Register Account
+                        <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
-
-    <!-- Personal Information -->
-    <div>
-        <label>Full Name:</label>
-        <input type="text" th:field="*{fullName}" required>
-        <span class="error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
-    </div>
-
-    <div>
-        <label>Email:</label>
-        <input type="email" th:field="*{email}" required>
-        <span class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
-    </div>
-
-    <div>
-        <label>Password:</label>
-        <input type="password" th:field="*{password}" required>
-        <span class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
-    </div>
-
-    <div>
-        <label>Confirm Password:</label>
-        <input type="password" th:field="*{confirmPassword}" required>
-        <span class="error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></span>
-    </div>
-
-    <!-- Professional Information -->
-    <div>
-        <label>Specialization:</label>
-        <input type="text" th:field="*{specialization}" required>
-        <span class="error" th:if="${#fields.hasErrors('specialization')}" th:errors="*{specialization}"></span>
-    </div>
-
-    <div>
-        <label>License Number:</label>
-        <input type="text" th:field="*{licenseNumber}" required>
-        <span class="error" th:if="${#fields.hasErrors('licenseNumber')}" th:errors="*{licenseNumber}"></span>
-    </div>
-
-    <div>
-        <label>Phone:</label>
-        <input type="tel" th:field="*{phone}">
-        <span class="error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></span>
-    </div>
-
-    <div>
-        <label>Address:</label>
-        <textarea th:field="*{address}"></textarea>
-        <span class="error" th:if="${#fields.hasErrors('address')}" th:errors="*{address}"></span>
-    </div>
-
-    <div>
-        <label>Qualifications:</label>
-        <textarea th:field="*{qualifications}"></textarea>
-        <span class="error" th:if="${#fields.hasErrors('qualifications')}" th:errors="*{qualifications}"></span>
-    </div>
-
-    <div>
-        <label>Hospital Affiliation:</label>
-        <input type="text" th:field="*{hospitalAffiliation}">
-        <span class="error" th:if="${#fields.hasErrors('hospitalAffiliation')}" th:errors="*{hospitalAffiliation}"></span>
-    </div>
-
-    <button type="submit">Register</button>
-</form>
-
-<p>Already registered? <a th:href="@{/auth/login}">Login here</a></p>
+</div>
 </body>
 </html>

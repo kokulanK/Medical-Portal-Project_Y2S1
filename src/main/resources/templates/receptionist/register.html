@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>Receptionist Registration - MediPortal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f1f5f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .register-container {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+            width: 400px;
+        }
+        h1 {
+            color: #1d4ed8;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        label {
+            display: block;
+            margin-top: 10px;
+            color: #334155;
+            font-weight: 600;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            margin-top: 5px;
+        }
+        button {
+            margin-top: 20px;
+            width: 100%;
+            padding: 10px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #1d4ed8;
+        }
+        .msg {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 14px;
+        }
+        .msg.error {
+            color: #dc2626;
+        }
+        .msg.success {
+            color: #16a34a;
+        }
+    </style>
+</head>
+<body>
+<div class="register-container">
+    <h1>Receptionist Registration</h1>
+    <div th:if="${message}" th:text="${message}" th:classappend="${messageType} == 'error' ? 'msg error' : 'msg success'"></div>
+    <form th:action="@{/auth/receptionist/register}" method="post" th:object="${receptionist}">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+        <label>Full Name</label>
+        <input type="text" th:field="*{fullName}" placeholder="Enter full name" required />
+        <label>Email</label>
+        <input type="email" th:field="*{email}" placeholder="Enter email" required />
+        <label>Phone</label>
+        <input type="text" th:field="*{phone}" placeholder="Enter phone number" />
+        <label>Address</label>
+        <input type="text" th:field="*{address}" placeholder="Enter address" />
+        <label>Password</label>
+        <input type="password" th:field="*{password}" placeholder="Enter password" required />
+        <label>Confirm Password</label>
+        <input type="password" th:field="*{confirmPassword}" placeholder="Re-enter password" required />
+        <button type="submit">Register</button>
+    </form>
+    <div class="msg">
+        Already have an account? <a th:href="@{/auth/login}" style="color:#2563eb">Login</a>
+    </div>
+</div>
+</body>
+</html>

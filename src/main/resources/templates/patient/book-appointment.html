@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Appointment - Hospital Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        medical: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .form-input:focus { box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1); }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans antialiased">
+<div class="flex min-h-screen">
+    <!-- Sidebar Navigation -->
+    <aside class="w-64 bg-medical-800 text-white flex flex-col">
+        <div class="p-4 border-b border-medical-700">
+            <h1 class="text-xl font-bold">MediCare Hospital</h1>
+            <p class="text-medical-200 text-sm">Patient Portal</p>
+        </div>
+
+        <div class="p-4 border-b border-medical-700 flex items-center space-x-3 py-5">
+            <div class="w-12 h-12 bg-medical-600 rounded-full flex items-center justify-center">
+                <i class="fa-solid fa-user-injured text-white text-lg"></i>
+            </div>
+            <div>
+                <p class="font-medium">Patient</p>
+                <p class="text-medical-300 text-sm">Patient</p>
+            </div>
+        </div>
+
+        <nav class="flex-1 p-4 overflow-y-auto">
+            <ul class="space-y-1">
+                <li>
+                    <a th:href="@{/patient/dashboard}" class="flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-gauge-high w-5 mr-3 text-center"></i>
+                        Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/patient/profile}" class="flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-user w-5 mr-3 text-center"></i>
+                        Edit Profile
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/patient/appointments}" class="flex items-center px-4 py-3 bg-medical-700 text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-calendar-check w-5 mr-3 text-center"></i>
+                        Appointment
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/patient/prescriptions}" class="flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-file-medical w-5 mr-3 text-center"></i>
+                        Prescriptions
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/patient/billing}" class="flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-credit-card w-5 mr-3 text-center"></i>
+                        Billing
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/patient/lab-reports}" class="flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-file-medical-alt w-5 mr-3 text-center"></i>
+                        Lab Reports
+                    </a>
+                </li>
+
+                <li>
+                    <a th:href="@{/patient/change-password}" class="flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                        <i class="fa-solid fa-lock w-5 mr-3 text-center"></i>
+                        Change Password
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="p-4 border-t border-medical-700 space-y-2">
+            <form th:action="@{/logout}" method="post" class="w-full">
+                <button type="submit" class="w-full flex items-center px-4 py-3 text-medical-200 hover:bg-medical-700 hover:text-white rounded-md transition-colors">
+                    <i class="fa-solid fa-right-from-bracket w-5 mr-3 text-center"></i>
+                    Logout
+                </button>
+            </form>
+            <form th:action="@{/patient/delete}" method="post" onsubmit="return confirmDelete()" class="w-full">
+                <button type="submit" class="w-full flex items-center px-4 py-3 text-red-400 hover:bg-red-900 hover:text-white rounded-md transition-colors">
+                    <i class="fa-solid fa-trash w-5 mr-3 text-center"></i>
+                    Delete Account
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col overflow-hidden">
+        <!-- Top Header -->
+        <header class="bg-white border-b border-gray-200">
+            <div class="flex items-center justify-between p-4">
+                <div class="flex items-center">
+                    <button class="text-gray-500 focus:outline-none lg:hidden">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <h2 class="ml-2 text-xl font-semibold text-gray-800">Book Appointment</h2>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="relative text-gray-500 focus:outline-none">
+                        <i class="fa-solid fa-bell text-lg"></i>
+                        <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-4 w-4 flex items-center justify-center">2</span>
+                    </button>
+                    <div class="relative">
+                        <button class="flex items-center space-x-2 focus:outline-none">
+                            <div class="h-8 w-8 rounded-full bg-medical-600 flex items-center justify-center">
+                                <span class="text-white font-medium text-sm">P</span>
+                            </div>
+                            <span class="text-gray-700">Patient</span>
+                            <i class="fa-solid fa-chevron-down text-gray-400 text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Section -->
+        <main class="flex-1 overflow-y-auto p-5 bg-gray-50">
+            <div class="mb-6">
+                <h1 class="text-2xl font-bold text-gray-800">Welcome, Patient</h1>
+                <div id="datetime" class="text-gray-500 text-lg font-medium mt-2"></div>
+            </div>
+
+            <!-- Success / Error Messages -->
+            <div th:if="${successMessage}" class="mb-6 p-4 border-l-4 border-green-500 bg-green-100 text-green-700 rounded-md">
+                <i class="fas fa-check-circle mr-2"></i>
+                <span th:text="${successMessage}"></span>
+            </div>
+            <div th:if="${errorMessage}" class="mb-6 p-4 border-l-4 border-red-500 bg-red-100 text-red-700 rounded-md">
+                <i class="fas fa-exclamation-circle mr-2"></i>
+                <span th:text="${errorMessage}"></span>
+            </div>
+
+            <!-- Available Slots -->
+            <section class="mb-8">
+                <h3 class="text-xl font-semibold text-gray-700 mb-4 flex items-center">
+                    <i class="fas fa-calendar-alt mr-2 text-medical-600"></i>
+                    Available Doctors & Time Slots
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div th:each="slot : ${availableSlots}" class="bg-white rounded-xl shadow p-6 border border-gray-200">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <h4 class="font-semibold text-lg text-gray-800" th:text="${slot.doctor.fullName}"></h4>
+                                <p class="text-gray-600 text-sm" th:text="${slot.doctor.specialization}"></p>
+                            </div>
+                            <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">Available</span>
+                        </div>
+                        <div class="space-y-2 mb-4">
+                            <div class="flex items-center text-gray-600">
+                                <i class="fa-solid fa-calendar-day w-5 text-medical-500"></i>
+                                <span class="ml-2" th:text="${#temporals.format(slot.date, 'MMMM dd, yyyy')}"></span>
+                            </div>
+                            <div class="flex items-center text-gray-600">
+                                <i class="fa-solid fa-clock w-5 text-medical-500"></i>
+                                <span class="ml-2" th:text="${#temporals.format(slot.startTime, 'HH:mm') + ' - ' + #temporals.format(slot.endTime, 'HH:mm')}"></span>
+                            </div>
+                        </div>
+                        <form th:action="@{/patient/appointments/book}" method="post" class="space-y-3">
+                            <input type="hidden" name="availabilityId" th:value="${slot.id}">
+                            <label class="block text-gray-700 text-sm font-medium mb-1">Reason for Visit</label>
+                            <textarea name="reason" rows="2" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-medical-500 form-input" placeholder="Brief reason..." required></textarea>
+                            <button type="submit" class="w-full bg-medical-600 hover:bg-medical-700 text-white font-medium py-2 px-4 rounded-lg shadow transition duration-200 flex items-center justify-center">
+                                <i class="fas fa-calendar-plus mr-2"></i> Book This Slot
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                <div th:if="${#lists.isEmpty(availableSlots)}" class="text-center py-8">
+                    <i class="fa-solid fa-calendar-times text-4xl text-gray-400 mb-4"></i>
+                    <p class="text-gray-500 text-lg">No available slots at the moment. Please check back later.</p>
+                </div>
+            </section>
+
+            <!-- My Appointments -->
+            <section class="bg-white rounded-xl shadow p-6">
+                <h3 class="text-xl font-semibold text-gray-700 mb-4 flex items-center">
+                    <i class="fas fa-list-alt mr-2 text-medical-600"></i> My Appointments
+                </h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                        <tr class="bg-gray-50 text-xs font-semibold text-gray-500 uppercase">
+                            <th class="px-4 py-3 text-left">Doctor</th>
+                            <th class="px-4 py-3 text-left">Date & Time</th>
+                            <th class="px-4 py-3 text-left">Reason</th>
+                            <th class="px-4 py-3 text-left">Status</th>
+                            <th class="px-4 py-3 text-left">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                        <tr th:each="appointment : ${appointments}">
+                            <td class="px-4 py-3">
+                                <div class="font-medium text-gray-900" th:text="${appointment.doctor.fullName}"></div>
+                                <div class="text-sm text-gray-500" th:text="${appointment.doctor.specialization}"></div>
+                            </td>
+                            <td class="px-4 py-3">
+                                <div th:text="${#temporals.format(appointment.appointmentDate, 'MMM dd, yyyy')}"></div>
+                                <div class="text-sm text-gray-500" th:text="${#temporals.format(appointment.appointmentTime, 'HH:mm')}"></div>
+                            </td>
+                            <td class="px-4 py-3" th:text="${appointment.reason}"></td>
+                            <td class="px-4 py-3">
+                                <span th:switch="${appointment.status}" class="px-2 py-1 text-xs font-semibold rounded-full">
+                                    <span th:case="SCHEDULED" class="bg-blue-100 text-blue-800">Scheduled</span>
+                                    <span th:case="COMPLETED" class="bg-green-100 text-green-800">Completed</span>
+                                    <span th:case="CANCELLED" class="bg-red-100 text-red-800">Cancelled</span>
+                                    <span th:case="NO_SHOW" class="bg-orange-100 text-orange-800">No Show</span>
+                                </span>
+                            </td>
+                            <td class="px-4 py-3">
+                                <div th:if="${appointment.status.name() == 'SCHEDULED' && !appointment.appointmentDate.isBefore(today)}" class="flex space-x-3">
+                                    <!-- Edit -->
+                                    <form th:action="@{/patient/appointments/edit/{id}(id=${appointment.id})}" method="post" class="flex items-center space-x-2">
+                                        <input type="text" name="reason" th:value="${appointment.reason}" class="border border-gray-300 rounded-lg px-2 py-1 text-sm focus:ring-1 focus:ring-medical-500 w-40" required>
+                                        <button type="submit" class="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center">
+                                            <i class="fas fa-edit mr-1"></i> Edit
+                                        </button>
+                                    </form>
+
+                                    <!-- Delete -->
+                                    <form th:action="@{/patient/appointments/delete/{id}(id=${appointment.id})}" method="post"
+                                          onsubmit="return confirm('Are you sure you want to delete this appointment?')">
+                                        <button type="submit" class="text-red-600 hover:text-red-800 text-sm font-medium flex items-center">
+                                            <i class="fas fa-trash-alt mr-1"></i> Delete
+                                        </button>
+                                    </form>
+                                </div>
+                                <span th:if="${appointment.appointmentDate.isBefore(today)}" class="text-gray-400 text-sm">Past</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+
+                    <div th:if="${#lists.isEmpty(appointments)}" class="text-center py-8">
+                        <i class="fa-solid fa-calendar-check text-4xl text-gray-400 mb-4"></i>
+                        <p class="text-gray-500">No appointments booked yet.</p>
+                    </div>
+                </div>
+            </section>
+
+            <div class="mt-6 text-center">
+                <a th:href="@{/patient/dashboard}" class="inline-flex items-center px-5 py-2.5 bg-medical-600 hover:bg-medical-700 text-white font-medium rounded-lg transition-colors">
+                    <i class="fas fa-arrow-left mr-2"></i> Back to Dashboard
+                </a>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+    function confirmDelete() {
+        return confirm("Are you sure you want to permanently delete your account? This action cannot be undone.");
+    }
+
+    // Auto-hide messages
+    window.addEventListener('DOMContentLoaded', () => {
+        const errorMsg = document.querySelector('.bg-red-100');
+        const successMsg = document.querySelector('.bg-green-100');
+        [errorMsg, successMsg].forEach(el => {
+            if (el) {
+                setTimeout(() => {
+                    el.style.opacity = '0';
+                    el.style.transition = 'opacity 0.5s ease';
+                    setTimeout(() => el.remove(), 500);
+                }, 5000);
+            }
+        });
+    });
+
+    // DateTime update
+    function updateDateTime() {
+        const now = new Date();
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
+        document.getElementById('datetime').innerText = now.toLocaleDateString('en-US', options);
+    }
+    setInterval(updateDateTime, 1000);
+    updateDateTime();
+</script>
+
+</body>
+</html>

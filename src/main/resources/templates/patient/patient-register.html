@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Registration - MediCare Hospital</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Dashboard color palette */
+        @layer utilities {
+            .bg-light-blue { background-color: #f0f9ff; }
+            .bg-blue-50 { background-color: #e0f2fe; }
+            .text-blue-400 { color: #0ea5e9; }
+            .bg-blue-500 { background-color: #0284c7; }
+            .bg-blue-600 { background-color: #0369a1; }
+            .bg-blue-700 { background-color: #075985; }
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            min-height: 100vh;
+        }
+        .auth-container {
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        .input-focus:focus {
+            border-color: #0284c7;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.2);
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="flex items-center justify-center p-4 bg-light-blue">
+
+<div class="auth-container bg-blue-50 rounded-2xl w-full max-w-2xl overflow-hidden">
+
+    <!-- Header -->
+    <div class="bg-blue-700 text-white p-6 text-center">
+        <h1 class="text-2xl font-bold">MediCare Hospital</h1>
+        <p class="text-blue-200 mt-1">Patient Registration</p>
+    </div>
+
+    <!-- Display error/success messages -->
+    <div class="p-4">
+        <div th:if="${error}" class="bg-red-100 text-red-700 px-4 py-3 rounded mb-2" th:text="${error}"></div>
+        <div th:if="${success}" class="bg-green-100 text-green-700 px-4 py-3 rounded mb-2" th:text="${success}"></div>
+    </div>
+
+    <!-- Register Form -->
+    <form th:action="@{/patient/register}" method="post" class="p-6 space-y-4" onsubmit="return validateForm()">
+        <div>
+            <label for="fullName" class="block text-blue-700 mb-2 font-medium">Full Name</label>
+            <input type="text" id="fullName" name="fullName" class="w-full px-4 py-3 border rounded-lg input-focus" placeholder="John Doe" required>
+        </div>
+
+        <div>
+            <label for="email" class="block text-blue-700 mb-2 font-medium">Email Address</label>
+            <input type="email" id="email" name="email" class="w-full px-4 py-3 border rounded-lg input-focus" placeholder="patient@example.com" required>
+        </div>
+
+        <div>
+            <label for="phone" class="block text-blue-700 mb-2 font-medium">Phone Number</label>
+            <input type="tel" id="phone" name="phone" class="w-full px-4 py-3 border rounded-lg input-focus" placeholder="+1234567890" pattern="[0-9+]{7,15}" title="Enter a valid phone number (7-15 digits)" required>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label for="dob" class="block text-blue-700 mb-2 font-medium">Date of Birth</label>
+                <input type="date" id="dob" name="dob" class="w-full px-4 py-3 border rounded-lg input-focus" max="">
+            </div>
+            <div>
+                <label for="gender" class="block text-blue-700 mb-2 font-medium">Gender</label>
+                <select id="gender" name="gender" class="w-full px-4 py-3 border rounded-lg input-focus" required>
+                    <option value="">Select Gender</option>
+                    <option value="MALE">Male</option>
+                    <option value="FEMALE">Female</option>
+                    <option value="OTHER">Other</option>
+                </select>
+            </div>
+        </div>
+
+        <div>
+            <label for="address" class="block text-blue-700 mb-2 font-medium">Address</label>
+            <textarea id="address" name="address" class="w-full px-4 py-3 border rounded-lg input-focus" placeholder="Enter your full address" rows="2" required></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label for="password" class="block text-blue-700 mb-2 font-medium">Password</label>
+                <input type="password" id="password" name="password" class="w-full px-4 py-3 border rounded-lg input-focus" placeholder="••••••••" minlength="8" required>
+            </div>
+            <div>
+                <label for="confirmPassword" class="block text-blue-700 mb-2 font-medium">Confirm Password</label>
+                <input type="password" id="confirmPassword" name="confirmPassword" class="w-full px-4 py-3 border rounded-lg input-focus" placeholder="••••••••" minlength="8" required>
+            </div>
+        </div>
+
+        <div class="flex items-center">
+            <input type="checkbox" id="terms" name="terms" class="h-4 w-4 text-blue-600 rounded" required>
+            <label for="terms" class="ml-2 text-blue-700">I agree to the <a href="#" class="text-blue-500 hover:text-blue-600">Terms and Conditions</a></label>
+        </div>
+
+        <button type="submit" class="w-full bg-blue-500 text-white py-3 rounded-lg hover:bg-blue-600 transition font-medium">
+            <i class="fas fa-user-plus mr-2"></i>Create Account
+        </button>
+
+        <div class="text-center text-blue-700 text-sm mt-4">
+            Already have an account? <a th:href="@{/patient/login}" class="text-blue-500 hover:text-blue-600 font-medium">Login here</a>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Restrict DOB to today or earlier
+    const dobInput = document.getElementById('dob');
+    const today = new Date().toISOString().split('T')[0];
+    dobInput.setAttribute('max', today);
+
+    // Validate passwords match
+    function validateForm() {
+        const password = document.getElementById('password').value;
+        const confirm = document.getElementById('confirmPassword').value;
+        if(password !== confirm){
+            alert("Passwords do not match!");
+            return false;
+        }
+        return true;
+    }
+</script>
+</body>
+</html>
